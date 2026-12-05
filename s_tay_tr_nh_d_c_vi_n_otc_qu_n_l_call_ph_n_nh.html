@@ -1,0 +1,2783 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PharmaCall OTC Pro - Trợ Lý Đi Tuyến Trình Dược Viên</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 pb-24 md:pb-12">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 left-4 md:left-auto md:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-teal-800 via-teal-700 to-teal-600 text-white sticky top-0 z-30 shadow-md">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="bg-white/20 p-2 rounded-xl backdrop-blur-sm shrink-0">
+                    <i data-lucide="stethoscope" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">PharmaCall OTC</h1>
+                        <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider bg-teal-900/50 text-teal-100 px-2 py-0.5 rounded-md border border-teal-400/30">Pro</span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-teal-100 font-medium" id="current-date-display">Hôm nay</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- Import Excel Button -->
+                <button onclick="openExcelImportModal()" class="flex items-center gap-1.5 bg-emerald-500/25 hover:bg-emerald-500/35 active:bg-emerald-500/40 text-white px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold transition border border-emerald-300/30" title="Dán danh sách Mã, Tên nhà thuốc, Quận huyện từ Excel">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-200"></i>
+                    <span class="hidden sm:inline">Import Excel</span>
+                    <span class="sm:hidden">Excel</span>
+                </button>
+
+                <!-- Quick Zalo Report Button -->
+                <button onclick="copyDailyReport()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:bg-white/30 text-white px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold transition border border-white/20" title="Copy báo cáo gửi Zalo">
+                    <i data-lucide="clipboard-copy" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Copy Báo Cáo Zalo</span>
+                    <span class="md:hidden">Báo cáo</span>
+                </button>
+                
+                <!-- More Tools Dropdown Button -->
+                <div class="relative">
+                    <button onclick="toggleToolsMenu()" id="tools-menu-btn" class="p-2 bg-white/15 hover:bg-white/25 rounded-xl transition border border-white/20" title="Tiện ích & Dữ liệu">
+                        <i data-lucide="more-vertical" class="w-5 h-5"></i>
+                    </button>
+                    <div id="tools-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 text-slate-700 z-40">
+                        <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Xuất & Nhập dữ liệu</div>
+                        <button onclick="openExcelImportModal(); toggleToolsMenu();" class="w-full px-4 py-2.5 text-left text-sm hover:bg-slate-50 flex items-center gap-2.5 font-medium">
+                            <i data-lucide="clipboard-paste" class="w-4 h-4 text-teal-600"></i> Dán danh sách từ Excel
+                        </button>
+                        <button onclick="exportCSV(); toggleToolsMenu();" class="w-full px-4 py-2.5 text-left text-sm hover:bg-slate-50 flex items-center gap-2.5 font-medium">
+                            <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i> Xuất Nhật ký Excel (CSV)
+                        </button>
+                        <button onclick="backupJSON(); toggleToolsMenu();" class="w-full px-4 py-2.5 text-left text-sm hover:bg-slate-50 flex items-center gap-2.5 font-medium">
+                            <i data-lucide="database-backup" class="w-4 h-4 text-blue-600"></i> Sao lưu toàn bộ (JSON)
+                        </button>
+                        <label class="w-full px-4 py-2.5 text-left text-sm hover:bg-slate-50 flex items-center gap-2.5 font-medium cursor-pointer">
+                            <i data-lucide="upload" class="w-4 h-4 text-amber-600"></i> Khôi phục dữ liệu (JSON)
+                            <input type="file" id="restore-json-input" accept=".json" class="hidden" onchange="restoreJSON(event)">
+                        </label>
+                        <div class="border-t border-slate-100 my-1"></div>
+                        <button id="clear-sample-btn" onclick="openConfirmModal('clear_sample'); toggleToolsMenu();" class="w-full px-4 py-2.5 text-left text-sm hover:bg-amber-50 text-amber-700 flex items-center gap-2.5 font-medium">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i> Xóa dữ liệu mẫu
+                        </button>
+                        <button onclick="openConfirmModal('clear_all'); toggleToolsMenu();" class="w-full px-4 py-2.5 text-left text-sm hover:bg-red-50 text-red-600 flex items-center gap-2.5 font-medium">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i> Xóa toàn bộ dữ liệu
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Desktop New Call CTA -->
+                <button onclick="openCallModal()" class="hidden md:flex items-center gap-2 bg-white text-teal-800 hover:bg-teal-50 px-4 py-2 rounded-xl text-sm font-bold shadow-sm transition">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Ghi nhận Call
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sample Data Banner -->
+    <div id="sample-banner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 text-amber-800">
+                <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                <span>Đang hiển thị <strong>dữ liệu mẫu</strong> (Hà Đông, Hoàng Mai, Chương Mỹ, Hoài Đức...) để bạn trải nghiệm.</span>
+            </div>
+            <button onclick="openConfirmModal('clear_sample')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded-lg font-semibold text-xs transition shadow-xs">
+                Xóa dữ liệu mẫu
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 pt-4 space-y-4">
+        
+        <!-- 1. KPI Summary Cards (Interactive Quick Filters) -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <!-- KPI 1: Tổng Call -->
+            <div onclick="handleKpiClick('all')" class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs cursor-pointer hover:border-teal-400 transition active:scale-[0.99]">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-semibold text-slate-500">Tổng Call / Hôm nay</span>
+                    <div class="p-1.5 bg-teal-50 text-teal-600 rounded-lg">
+                        <i data-lucide="map-pin" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="kpi-total" class="text-2xl font-extrabold text-slate-800">0</span>
+                    <span class="text-xs text-teal-600 font-semibold">(<span id="kpi-today">0</span> hôm nay)</span>
+                </div>
+            </div>
+
+            <!-- KPI 2: Chốt đơn / Tích cực -->
+            <div onclick="handleKpiClick('closed')" class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs cursor-pointer hover:border-emerald-400 transition active:scale-[0.99]">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-semibold text-slate-500">Chốt đơn / Tích cực</span>
+                    <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="kpi-closed" class="text-2xl font-extrabold text-emerald-600">0</span>
+                    <span class="text-xs text-slate-400 font-medium">cuộc call</span>
+                </div>
+            </div>
+
+            <!-- KPI 3: Phản ánh cần xử lý -->
+            <div onclick="handleKpiClick('issue')" class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs cursor-pointer hover:border-orange-400 transition active:scale-[0.99]">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-semibold text-slate-500">Phản ánh cần xử lý</span>
+                    <div class="p-1.5 bg-orange-50 text-orange-600 rounded-lg">
+                        <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="kpi-issues" class="text-2xl font-extrabold text-orange-600">0</span>
+                    <span class="text-xs text-slate-400 font-medium">vấn đề</span>
+                </div>
+            </div>
+
+            <!-- KPI 4: Nhắc lịch cần làm -->
+            <div onclick="switchTab('reminders')" class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs cursor-pointer hover:border-blue-400 transition active:scale-[0.99]">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-semibold text-slate-500">Nhắc lịch cần làm</span>
+                    <div class="p-1.5 bg-blue-50 text-blue-600 rounded-lg">
+                        <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="kpi-reminders" class="text-2xl font-extrabold text-blue-600">0</span>
+                    <span id="kpi-overdue-sub" class="text-xs text-red-500 font-semibold"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Primary 4-Tab Navigation -->
+        <nav class="bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-xs overflow-x-auto no-scrollbar">
+            <div class="grid grid-cols-4 min-w-[540px] gap-1">
+                <button id="nav-calls" onclick="switchTab('calls')" class="nav-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-teal-600 text-white shadow-xs">
+                    <i data-lucide="list-checks" class="w-4 h-4 shrink-0"></i>
+                    <span>Nhật ký Call</span>
+                </button>
+                <button id="nav-reminders" onclick="switchTab('reminders')" class="nav-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-50">
+                    <i data-lucide="calendar-check-2" class="w-4 h-4 shrink-0"></i>
+                    <span>Nhắc lịch cần làm</span>
+                    <span id="badge-reminders-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-red-500 text-white font-extrabold">0</span>
+                </button>
+                <button id="nav-pharmacies" onclick="switchTab('pharmacies')" class="nav-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-50">
+                    <i data-lucide="store" class="w-4 h-4 shrink-0"></i>
+                    <span>Danh bạ & Hồ sơ</span>
+                    <span id="badge-pharmacies-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700 font-bold">0</span>
+                </button>
+                <button id="nav-stats" onclick="switchTab('stats')" class="nav-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-50">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+                    <span>Thống kê Phản ánh</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- 3. Multi-Dimensional Filter Bar (Shown on Calls & Pharmacies tabs) -->
+        <section id="filter-section" class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-xs space-y-3">
+            <!-- Row 1: Instant Search + Quick Excel Import for Directory -->
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="filter-search" oninput="onFilterChange()" placeholder="Tìm theo Mã KH (Code), Tên nhà thuốc, Quận/Huyện, nội dung phản ánh..." class="w-full pl-9 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
+                    <button id="clear-search-btn" onclick="clearSearchInput()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                
+                <!-- Contextual Action Button -->
+                <button id="directory-import-btn" onclick="openExcelImportModal()" class="hidden shrink-0 items-center justify-center gap-2 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-teal-600"></i> Dán danh sách từ Excel
+                </button>
+            </div>
+
+            <!-- Row 2: Multi-Dimensional Dropdowns -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2" id="dropdown-filters-grid">
+                <!-- Area / District Filter -->
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Quận / Huyện</label>
+                    <select id="filter-area" onchange="onFilterChange()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        <option value="all">Tất cả Quận / Huyện</option>
+                    </select>
+                </div>
+
+                <!-- Call Status Filter -->
+                <div id="filter-status-wrapper">
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Trạng thái Call</label>
+                    <select id="filter-status" onchange="onFilterChange()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        <option value="all">Tất cả trạng thái</option>
+                        <option value="closed">🟢 Đã chốt đơn / Tích cực</option>
+                        <option value="potential">🔵 Tiềm năng / Đang cân nhắc</option>
+                        <option value="issue">🟠 Có phản ánh / Cần xử lý</option>
+                        <option value="rejected">🔴 Từ chối / Chưa nhập</option>
+                    </select>
+                </div>
+
+                <!-- Time Range Filter -->
+                <div id="filter-time-wrapper">
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Thời gian đi Call</label>
+                    <select id="filter-time" onchange="handleTimeFilterChange()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        <option value="all">Tất cả thời gian</option>
+                        <option value="today">Hôm nay</option>
+                        <option value="yesterday">Hôm qua</option>
+                        <option value="7days">7 ngày qua</option>
+                        <option value="month">Tháng này</option>
+                        <option value="custom">Chọn ngày cụ thể...</option>
+                    </select>
+                </div>
+
+                <!-- Reminder Status Filter -->
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Trạng thái Nhắc lịch</label>
+                    <select id="filter-reminder" onchange="onFilterChange()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        <option value="all">Tất cả nhắc lịch</option>
+                        <option value="pending">🔔 Có việc cần làm chưa xong</option>
+                        <option value="overdue">🚨 Nhắc lịch quá hạn</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Custom Date Picker Row (Hidden unless 'custom' selected) -->
+            <div id="custom-date-wrapper" class="hidden flex items-center gap-2 bg-teal-50/70 p-2.5 rounded-xl border border-teal-200">
+                <span class="text-xs font-bold text-teal-800">Chọn ngày cụ thể:</span>
+                <input type="date" id="filter-custom-date" onchange="onFilterChange()" class="px-3 py-1.5 bg-white border border-teal-200 rounded-lg text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            </div>
+
+            <!-- Row 3: Quick Feedback Tag Chips -->
+            <div id="tag-filter-row" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                <span class="text-[11px] font-bold text-slate-400 shrink-0 mr-1">Tag phản ánh:</span>
+                <div id="filter-tag-chips" class="flex items-center gap-1.5">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+
+            <!-- Row 4: Active Filter Badges & Reset All Button -->
+            <div id="active-filters-bar" class="hidden pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <div id="active-filter-pills" class="flex flex-wrap items-center gap-1.5">
+                    <!-- Active filter pills injected via JS -->
+                </div>
+                <button onclick="resetAllFilters()" class="shrink-0 text-xs font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg flex items-center gap-1 transition">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Xóa tất cả bộ lọc
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. Main Tab Content Area -->
+        <section id="main-view-container" class="space-y-4">
+            <!-- Rendered dynamically based on activeTab -->
+        </section>
+
+    </main>
+
+    <!-- Mobile Floating Action Button (FAB) -->
+    <button onclick="openCallModal()" class="md:hidden fixed bottom-5 right-5 z-30 bg-teal-600 hover:bg-teal-700 active:scale-95 text-white px-5 py-3.5 rounded-full shadow-lg shadow-teal-600/30 flex items-center gap-2 font-bold text-sm transition">
+        <i data-lucide="plus" class="w-5 h-5 stroke-[2.5]"></i>
+        <span>Ghi nhận Call</span>
+    </button>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: ADD / EDIT CALL FORM (With Integrated To-Do Reminder Section) -->
+    <!-- ===================================================================== -->
+    <div id="call-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+        <div class="bg-white w-full max-w-2xl rounded-t-3xl md:rounded-3xl shadow-2xl max-h-[94vh] flex flex-col animate-slide-up overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/90 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center">
+                        <i data-lucide="clipboard-plus" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 id="modal-title" class="font-bold text-base text-slate-800">Ghi nhận Call mới</h2>
+                        <p class="text-[11px] text-slate-500">Gõ Mã KH hoặc Tên nhà thuốc để tự động điền thông tin</p>
+                    </div>
+                </div>
+                <button onclick="closeCallModal()" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <form id="call-form" onsubmit="saveCall(event)" class="p-5 overflow-y-auto space-y-5 flex-1">
+                <input type="hidden" id="call-id">
+
+                <!-- 1. Thông tin Nhà thuốc (Hỗ trợ Autocomplete thông minh từ Danh bạ) -->
+                <div class="space-y-3">
+                    <!-- Quick Directory Search Bar -->
+                    <div class="relative">
+                        <label class="block text-xs font-bold text-teal-800 mb-1 flex items-center justify-between">
+                            <span>Tìm nhanh nhà thuốc trong danh bạ (Mã KH hoặc Tên)</span>
+                            <span class="text-[11px] font-normal text-slate-400">Hoặc nhập mới bên dưới</span>
+                        </label>
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-teal-600 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="pharmacy-autocomplete-input" oninput="handleDirectoryAutocomplete(this.value)" onfocus="handleDirectoryAutocomplete(this.value)" placeholder="Gõ mã KH (VD: NT001) hoặc tên nhà thuốc..." autocomplete="off" class="w-full pl-9 pr-3 py-2 bg-teal-50/50 border border-teal-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                        </div>
+                        <!-- Dropdown suggestions -->
+                        <div id="autocomplete-results" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-48 overflow-y-auto z-30 divide-y divide-slate-100"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Mã KH (Code)</label>
+                            <input type="text" id="pharmacy-code" placeholder="VD: NT001" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold uppercase text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Tên nhà thuốc <span class="text-red-500">*</span></label>
+                            <input type="text" id="pharmacy-name" required placeholder="VD: Nhà thuốc Minh Châu" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Quận / Huyện</label>
+                            <input type="text" id="pharmacy-area" list="area-suggestions" placeholder="VD: Hà Đông" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                            <datalist id="area-suggestions"></datalist>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Thời gian đi call</label>
+                            <input type="datetime-local" id="call-datetime" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Người tiếp xúc tại quầy</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" onclick="selectSingleChip('contactPerson', 'Chủ nhà thuốc')" data-val="Chủ nhà thuốc" class="chip-contactPerson py-2 px-2 rounded-xl border text-xs font-semibold text-center transition">Chủ quầy</button>
+                            <button type="button" onclick="selectSingleChip('contactPerson', 'Dược sĩ đứng quầy')" data-val="Dược sĩ đứng quầy" class="chip-contactPerson py-2 px-2 rounded-xl border text-xs font-semibold text-center transition">Dược sĩ</button>
+                            <button type="button" onclick="selectSingleChip('contactPerson', 'Nhân viên bán hàng')" data-val="Nhân viên bán hàng" class="chip-contactPerson py-2 px-2 rounded-xl border text-xs font-semibold text-center transition">Nhân viên</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Tình trạng nhà thuốc sau cuộc call -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-2">Trạng thái kết quả Call <span class="text-red-500">*</span></label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button type="button" onclick="selectStatus('closed')" data-status="closed" class="status-btn flex items-center gap-2.5 p-2.5 rounded-xl border-2 text-left transition">
+                            <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 shrink-0"></span>
+                            <div>
+                                <div class="text-xs font-bold text-slate-800">Đã chốt đơn / Tích cực</div>
+                                <div class="text-[10px] text-slate-500">Lên đơn hàng hoặc phản hồi rất tốt</div>
+                            </div>
+                        </button>
+                        <button type="button" onclick="selectStatus('potential')" data-status="potential" class="status-btn flex items-center gap-2.5 p-2.5 rounded-xl border-2 text-left transition">
+                            <span class="w-3.5 h-3.5 rounded-full bg-blue-500 shrink-0"></span>
+                            <div>
+                                <div class="text-xs font-bold text-slate-800">Tiềm năng / Đang cân nhắc</div>
+                                <div class="text-[10px] text-slate-500">Đang xem xét giá, CTKM hoặc chờ hết hàng cũ</div>
+                            </div>
+                        </button>
+                        <button type="button" onclick="selectStatus('issue')" data-status="issue" class="status-btn flex items-center gap-2.5 p-2.5 rounded-xl border-2 text-left transition">
+                            <span class="w-3.5 h-3.5 rounded-full bg-orange-500 shrink-0"></span>
+                            <div>
+                                <div class="text-xs font-bold text-slate-800">Có phản ánh / Cần xử lý</div>
+                                <div class="text-[10px] text-slate-500">Phàn nàn giá, chậm ra hàng, đổi trả/date...</div>
+                            </div>
+                        </button>
+                        <button type="button" onclick="selectStatus('rejected')" data-status="rejected" class="status-btn flex items-center gap-2.5 p-2.5 rounded-xl border-2 text-left transition">
+                            <span class="w-3.5 h-3.5 rounded-full bg-red-500 shrink-0"></span>
+                            <div>
+                                <div class="text-xs font-bold text-slate-800">Từ chối / Chưa nhập</div>
+                                <div class="text-[10px] text-slate-500">Chủ vắng mặt, bận hoặc chưa đồng ý nhập</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. Đánh giá nhanh tồn kho & trưng bày -->
+                <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/70 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Tồn kho tại quầy</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" onclick="selectSingleChip('stockStatus', 'Sắp hết')" data-val="Sắp hết" class="chip-stockStatus py-1.5 px-2 rounded-lg border text-xs font-semibold transition">Sắp hết</button>
+                            <button type="button" onclick="selectSingleChip('stockStatus', 'Còn vừa đủ')" data-val="Còn vừa đủ" class="chip-stockStatus py-1.5 px-2 rounded-lg border text-xs font-semibold transition">Còn vừa đủ</button>
+                            <button type="button" onclick="selectSingleChip('stockStatus', 'Tồn nhiều')" data-val="Tồn nhiều" class="chip-stockStatus py-1.5 px-2 rounded-lg border text-xs font-semibold transition">Tồn nhiều</button>
+                            <button type="button" onclick="selectSingleChip('stockStatus', 'Chưa nhập')" data-val="Chưa nhập" class="chip-stockStatus py-1.5 px-2 rounded-lg border text-xs font-semibold transition">Chưa nhập</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Trưng bày & POSM</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            <button type="button" onclick="selectSingleChip('posmStatus', 'Đạt chuẩn')" data-val="Đạt chuẩn" class="chip-posmStatus py-1.5 px-2 rounded-lg border text-xs font-semibold transition text-left">✓ Đạt chuẩn trưng bày</button>
+                            <button type="button" onclick="selectSingleChip('posmStatus', 'Cần bổ sung POSM')" data-val="Cần bổ sung POSM" class="chip-posmStatus py-1.5 px-2 rounded-lg border text-xs font-semibold transition text-left">+ Cần bổ sung vật phẩm / tờ rơi</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Tag Phản ánh & Ghi chú cuộc gặp -->
+                <div class="space-y-2.5">
+                    <label class="block text-xs font-bold text-slate-700">Tag phản ánh & Ghi nhận từ nhà thuốc (Chọn nhiều)</label>
+                    <div class="flex flex-wrap gap-1.5" id="feedback-tags-container">
+                        <!-- Injected via JS -->
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 mt-2">Chi tiết phản ánh / Lời nói chủ quầy</label>
+                        <textarea id="call-notes" rows="2" placeholder="VD: Chị Lan chủ quầy phản ánh giá nhập hộp siro hơi cao so với đối thủ, hẹn gửi bảng chiết khấu combo..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white"></textarea>
+                    </div>
+                </div>
+
+                <!-- 5. KHU VỰC MỚI: GHI CHÚ NHẮC LỊCH CẦN LÀM (To-Do & Follow-up Reminder) -->
+                <div class="bg-amber-50/80 p-4 rounded-2xl border-2 border-amber-200/90 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5 uppercase tracking-wide">
+                            <i data-lucide="bell-ring" class="w-4 h-4 text-amber-600"></i> Ghi chú nhắc lịch cần làm
+                        </label>
+                        <span class="text-[11px] font-medium text-amber-700">Tự động đồng bộ sang Tab Nhắc lịch</span>
+                    </div>
+
+                    <!-- Quick 1-Tap Reminder Chips -->
+                    <div>
+                        <span class="block text-[11px] font-semibold text-amber-800 mb-1.5">Gợi ý nhanh 1 chạm:</span>
+                        <div class="flex flex-wrap gap-1.5" id="reminder-preset-chips">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Reminder Task Text -->
+                    <div>
+                        <input type="text" id="reminder-task" placeholder="Nhập việc cần làm tiếp theo (Để trống nếu không cần nhắc lịch)..." class="w-full px-3.5 py-2 bg-white border border-amber-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+
+                    <!-- Reminder Due Date & Priority -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <label class="block text-[11px] font-bold text-amber-900 mb-1">Ngày hẹn thực hiện</label>
+                            <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                                <button type="button" onclick="setCallReminderDate(0)" class="px-2.5 py-1 bg-white hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-lg text-[11px] font-bold transition">Hôm nay</button>
+                                <button type="button" onclick="setCallReminderDate(1)" class="px-2.5 py-1 bg-white hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-lg text-[11px] font-bold transition">Ngày mai</button>
+                                <button type="button" onclick="setCallReminderDate(3)" class="px-2.5 py-1 bg-white hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-lg text-[11px] font-bold transition">+3 ngày</button>
+                                <button type="button" onclick="setCallReminderDate(7)" class="px-2.5 py-1 bg-white hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-lg text-[11px] font-bold transition">Tuần sau</button>
+                            </div>
+                            <input type="date" id="reminder-date" class="w-full px-3 py-1.5 bg-white border border-amber-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-amber-900 mb-1">Mức độ ưu tiên</label>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button type="button" onclick="selectSingleChip('reminderPriority', 'high')" data-val="high" class="chip-reminderPriority py-2 px-2 rounded-xl border text-xs font-bold transition text-center">🔴 Cao</button>
+                                <button type="button" onclick="selectSingleChip('reminderPriority', 'medium')" data-val="medium" class="chip-reminderPriority py-2 px-2 rounded-xl border text-xs font-bold transition text-center">🟡 Trung bình</button>
+                                <button type="button" onclick="selectSingleChip('reminderPriority', 'low')" data-val="low" class="chip-reminderPriority py-2 px-2 rounded-xl border text-xs font-bold transition text-center">🟢 Thấp</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-3.5 border-t border-slate-100 bg-white flex items-center justify-end gap-2.5 shrink-0">
+                <button type="button" onclick="closeCallModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Hủy</button>
+                <button type="submit" form="call-form" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white shadow-md shadow-teal-600/20 flex items-center gap-2 transition">
+                    <i data-lucide="check" class="w-4 h-4"></i> Lưu thông tin Call
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: BULK EXCEL PASTE IMPORT MODAL                                -->
+    <!-- ===================================================================== -->
+    <div id="excel-import-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+        <div class="bg-white w-full max-w-4xl rounded-t-3xl md:rounded-3xl shadow-2xl max-h-[94vh] flex flex-col animate-slide-up overflow-hidden">
+            <!-- Header -->
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-teal-800 text-white shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+                        <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-300"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-base">Dán danh sách Nhà thuốc từ Excel</h2>
+                        <p class="text-[11px] text-teal-100">Copy các cột từ Excel (Mã KH, Tên nhà thuốc, Quận/Huyện) và dán vào ô bên dưới</p>
+                    </div>
+                </div>
+                <button onclick="closeExcelImportModal()" class="p-2 text-teal-100 hover:text-white hover:bg-white/10 rounded-full transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                <!-- Controls Row -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Thứ tự cột copy từ Excel</label>
+                        <select id="excel-col-order" onchange="parseExcelInput()" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <option value="code_name_area">Cột 1: Mã KH → Cột 2: Tên nhà thuốc → Cột 3: Quận/Huyện</option>
+                            <option value="name_code_area">Cột 1: Tên nhà thuốc → Cột 2: Mã KH → Cột 3: Quận/Huyện</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Xử lý khi trùng Mã KH đã có</label>
+                        <select id="excel-duplicate-mode" onchange="parseExcelInput()" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <option value="update">Cập nhật Tên & Quận/Huyện mới cho Mã KH trùng</option>
+                            <option value="skip">Bỏ qua dòng trùng Mã KH (Giữ nguyên dữ liệu cũ)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Paste Area -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-bold text-slate-700">Dán dữ liệu từ Excel (Ctrl + V) vào đây:</label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="fillSampleExcelPaste()" class="text-xs font-semibold text-teal-700 hover:text-teal-800 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-lg transition">
+                                Dán dữ liệu mẫu
+                            </button>
+                            <button type="button" onclick="clearExcelPaste()" class="text-xs font-semibold text-slate-500 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition">
+                                Xóa trắng
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="excel-paste-textarea" oninput="parseExcelInput()" rows="5" placeholder="Ví dụ copy 3 cột từ Excel:&#10;NT101	Nhà thuốc Đại Dương	Hà Đông&#10;NT102	Nhà thuốc Ánh Dương	Hoàng Mai&#10;NT103	Nhà thuốc Phúc An	Chương Mỹ" class="w-full p-3.5 bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl text-xs sm:text-sm font-mono focus:outline-none focus:border-teal-500 focus:bg-white transition"></textarea>
+                </div>
+
+                <!-- Preview Section -->
+                <div id="excel-preview-section" class="hidden space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                            <i data-lucide="eye" class="w-4 h-4 text-teal-600"></i> Bảng Xem Trước (Preview)
+                        </h3>
+                        <div id="excel-preview-stats" class="flex flex-wrap items-center gap-2 text-xs">
+                            <!-- Stats badges injected via JS -->
+                        </div>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-2xl overflow-hidden overflow-x-auto max-h-60 overflow-y-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="bg-slate-100 text-slate-600 font-bold sticky top-0">
+                                <tr>
+                                    <th class="py-2.5 px-3 border-b border-slate-200">STT</th>
+                                    <th class="py-2.5 px-3 border-b border-slate-200">Mã KH (Code)</th>
+                                    <th class="py-2.5 px-3 border-b border-slate-200">Tên Nhà Thuốc</th>
+                                    <th class="py-2.5 px-3 border-b border-slate-200">Quận / Huyện</th>
+                                    <th class="py-2.5 px-3 border-b border-slate-200">Trạng thái</th>
+                                    <th class="py-2.5 px-3 border-b border-slate-200 text-right">Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="excel-preview-tbody" class="divide-y divide-slate-100 bg-white">
+                                <!-- Preview rows injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="px-5 py-3.5 border-t border-slate-100 bg-white flex items-center justify-between gap-2.5 shrink-0">
+                <span id="excel-footer-hint" class="text-xs text-slate-500">Hỗ trợ phân cách Tab (Excel), dấu phẩy (,), chấm phẩy (;)</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeExcelImportModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Đóng</button>
+                    <button type="button" id="excel-save-btn" onclick="commitExcelImport()" disabled class="px-5 py-2.5 rounded-xl text-sm font-bold bg-teal-600 disabled:bg-slate-300 disabled:cursor-not-allowed hover:bg-teal-700 text-white shadow-sm flex items-center gap-2 transition">
+                        <i data-lucide="save" class="w-4 h-4"></i> Lưu vào danh bạ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: STANDALONE ADD / EDIT REMINDER MODAL                         -->
+    <!-- ===================================================================== -->
+    <div id="reminder-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl md:rounded-3xl shadow-2xl overflow-hidden animate-slide-up">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-amber-50">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <i data-lucide="bell-plus" class="w-4 h-4"></i>
+                    </div>
+                    <h2 id="reminder-modal-title" class="font-bold text-base text-slate-800">Thêm nhắc lịch mới</h2>
+                </div>
+                <button onclick="closeReminderModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-full">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="standalone-reminder-form" onsubmit="saveStandaloneReminder(event)" class="p-5 space-y-4">
+                <input type="hidden" id="rem-edit-id">
+                <input type="hidden" id="rem-linked-call-id">
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nội dung việc cần làm <span class="text-red-500">*</span></label>
+                    <input type="text" id="rem-task-input" required placeholder="VD: Gửi bảng giá CTKM tháng mới qua Zalo..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white">
+                    <div class="flex flex-wrap gap-1.5 mt-2" id="standalone-reminder-presets"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Mã KH (Nếu có)</label>
+                        <input type="text" id="rem-pharmacy-code" placeholder="VD: NT001" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold uppercase focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nhà thuốc liên quan</label>
+                        <input type="text" id="rem-pharmacy-name" list="directory-names-list" placeholder="Tên nhà thuốc hoặc việc cá nhân..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        <datalist id="directory-names-list"></datalist>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Ngày hẹn <span class="text-red-500">*</span></label>
+                        <input type="date" id="rem-due-date" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Mức độ ưu tiên</label>
+                        <select id="rem-priority" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <option value="high">🔴 Ưu tiên Cao</option>
+                            <option value="medium" selected>🟡 Ưu tiên Trung bình</option>
+                            <option value="low">🟢 Ưu tiên Thấp</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeReminderModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-teal-600 hover:bg-teal-700 text-white">Lưu nhắc lịch</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: PHARMACY HISTORY TIMELINE MODAL                              -->
+    <!-- ===================================================================== -->
+    <div id="pharmacy-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+        <div class="bg-white w-full max-w-2xl rounded-t-3xl md:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col animate-slide-up overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-teal-800 text-white shrink-0">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="detail-pharmacy-code" class="px-2 py-0.5 bg-white/20 rounded text-xs font-extrabold tracking-wider">CODE</span>
+                        <h2 id="detail-pharmacy-name" class="font-bold text-lg leading-tight">Tên Nhà Thuốc</h2>
+                    </div>
+                    <p id="detail-pharmacy-area" class="text-xs text-teal-100 mt-1">Khu vực</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="detail-new-call-btn" class="bg-white text-teal-800 hover:bg-teal-50 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Call mới
+                    </button>
+                    <button onclick="closePharmacyDetailModal()" class="p-1.5 text-teal-100 hover:text-white hover:bg-white/10 rounded-full transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="detail-history-list" class="p-5 overflow-y-auto space-y-3 flex-1 bg-slate-50">
+                <!-- Timeline injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 5: CUSTOM CONFIRMATION DIALOG                                   -->
+    <!-- ===================================================================== -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-6 space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
+                <i data-lucide="alert-circle" class="w-6 h-6"></i>
+            </div>
+            <div class="text-center space-y-1.5">
+                <h3 id="confirm-title" class="font-bold text-lg text-slate-800">Xác nhận thao tác</h3>
+                <p id="confirm-desc" class="text-sm text-slate-500">Bạn có chắc chắn muốn thực hiện hành động này?</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button onclick="closeConfirmModal()" class="py-2.5 px-4 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">Hủy bỏ</button>
+                <button id="confirm-yes-btn" class="py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-bold text-white transition">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // 1. CONSTANTS & CONFIGURATIONS
+        // =====================================================================
+        const STORAGE_KEYS = {
+            CALLS: 'pharmacall_pro_calls_v2',
+            DIRECTORY: 'pharmacall_pro_directory_v2',
+            REMINDERS: 'pharmacall_pro_reminders_v2'
+        };
+
+        const STATUS_CONFIG = {
+            closed: {
+                label: 'Đã chốt đơn / Tích cực',
+                shortLabel: 'Chốt đơn / Tích cực',
+                dot: 'bg-emerald-500',
+                badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                borderLeft: 'border-l-emerald-500'
+            },
+            potential: {
+                label: 'Tiềm năng / Đang cân nhắc',
+                shortLabel: 'Tiềm năng / Cân nhắc',
+                dot: 'bg-blue-500',
+                badgeBg: 'bg-blue-50 text-blue-700 border-blue-200',
+                borderLeft: 'border-l-blue-500'
+            },
+            issue: {
+                label: 'Có phản ánh / Cần xử lý',
+                shortLabel: 'Có phản ánh',
+                dot: 'bg-orange-500',
+                badgeBg: 'bg-orange-50 text-orange-700 border-orange-200',
+                borderLeft: 'border-l-orange-500'
+            },
+            rejected: {
+                label: 'Từ chối / Chưa nhập',
+                shortLabel: 'Từ chối / Chưa nhập',
+                dot: 'bg-red-500',
+                badgeBg: 'bg-red-50 text-red-700 border-red-200',
+                borderLeft: 'border-l-red-500'
+            }
+        };
+
+        const FEEDBACK_TAGS = [
+            "#Giá/Chiết khấu",
+            "#Chậm ra hàng",
+            "#Đối thủ",
+            "#Hỏi CTKM",
+            "#Thiếu POSM",
+            "#Đổi trả/Date",
+            "#Phản hồi tốt"
+        ];
+
+        const REMINDER_PRESETS = [
+            "Gửi CTKM qua Zalo",
+            "Ghé lại chốt đơn",
+            "Mang POSM/Tài liệu",
+            "Kiểm tra tồn kho",
+            "Xử lý khiếu nại/Date"
+        ];
+
+        const PRIORITY_CONFIG = {
+            high: { label: 'Cao', badge: 'bg-red-50 text-red-700 border-red-200', icon: '🔴' },
+            medium: { label: 'Trung bình', badge: 'bg-amber-50 text-amber-800 border-amber-200', icon: '🟡' },
+            low: { label: 'Thấp', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', icon: '🟢' }
+        };
+
+        // =====================================================================
+        // 2. APPLICATION STATE
+        // =====================================================================
+        let callsData = [];
+        let directoryData = []; // { id, code, name, area, isSample }
+        let remindersData = []; // { id, callId, pharmacyCode, pharmacyName, area, task, dueDate, priority, completed, isSample }
+
+        let activeTab = 'calls'; // 'calls' | 'reminders' | 'pharmacies' | 'stats'
+        let filterState = {
+            search: '',
+            area: 'all',
+            status: 'all',
+            time: 'all',
+            customDate: '',
+            reminder: 'all',
+            tag: 'all'
+        };
+
+        let formState = {
+            contactPerson: 'Chủ nhà thuốc',
+            status: 'potential',
+            stockStatus: 'Còn vừa đủ',
+            posmStatus: 'Đạt chuẩn',
+            feedbackTags: [],
+            reminderPriority: 'medium'
+        };
+
+        let parsedExcelRows = [];
+        let pendingConfirm = { action: null, id: null };
+
+        // =====================================================================
+        // 3. DATE HELPERS
+        // =====================================================================
+        function getOffsetDateISO(daysOffset = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + daysOffset);
+            const tzOffset = d.getTimezoneOffset() * 60000;
+            return new Date(d - tzOffset).toISOString().slice(0, 10);
+        }
+
+        function getOffsetDateTimeISO(daysOffset = 0, hour = 9, min = 30) {
+            const d = new Date();
+            d.setDate(d.getDate() + daysOffset);
+            d.setHours(hour, min, 0, 0);
+            const tzOffset = d.getTimezoneOffset() * 60000;
+            return new Date(d - tzOffset).toISOString().slice(0, 16);
+        }
+
+        function formatVNDate(isoDate) {
+            if (!isoDate) return '';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function formatDisplayDateTime(isoStr) {
+            if (!isoStr) return '';
+            const d = new Date(isoStr);
+            const todayISO = getOffsetDateISO(0);
+            const yesterdayISO = getOffsetDateISO(-1);
+            const timeStr = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            if (isoStr.startsWith(todayISO)) return `Hôm nay, ${timeStr}`;
+            if (isoStr.startsWith(yesterdayISO)) return `Hôm qua, ${timeStr}`;
+            const dateStr = d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+            return `${dateStr} • ${timeStr}`;
+        }
+
+        // =====================================================================
+        // 4. SAMPLE DATA INITIALIZATION (HANOI DISTRICTS)
+        // =====================================================================
+        function initSampleData() {
+            directoryData = [
+                { id: 'dir_1', code: 'NT001', name: 'Nhà thuốc Minh Châu', area: 'Hà Đông', isSample: true },
+                { id: 'dir_2', code: 'NT002', name: 'Nhà thuốc Tâm An', area: 'Hoàng Mai', isSample: true },
+                { id: 'dir_3', code: 'NT003', name: 'Nhà thuốc Bảo Tín', area: 'Chương Mỹ', isSample: true },
+                { id: 'dir_4', code: 'NT004', name: 'Nhà thuốc Hồng Phúc', area: 'Hoài Đức', isSample: true },
+                { id: 'dir_5', code: 'NT005', name: 'Nhà thuốc Đại Phát', area: 'Hà Đông', isSample: true }
+            ];
+
+            callsData = [
+                {
+                    id: 'call_s1',
+                    isSample: true,
+                    pharmacyCode: 'NT001',
+                    pharmacyName: 'Nhà thuốc Minh Châu',
+                    area: 'Hà Đông',
+                    contactPerson: 'Chủ nhà thuốc',
+                    callDateTime: getOffsetDateTimeISO(0, 9, 15),
+                    status: 'closed',
+                    stockStatus: 'Sắp hết',
+                    posmStatus: 'Cần bổ sung POSM',
+                    feedbackTags: ['#Phản hồi tốt', '#Hỏi CTKM'],
+                    notes: 'Chị Hương chủ quầy khen siro ho thảo dược dễ tư vấn, khách quay lại mua nhiều. Chốt đơn 5 hộp lớn, xin thêm kệ mica trưng bày.',
+                    reminderId: 'rem_s1'
+                },
+                {
+                    id: 'call_s2',
+                    isSample: true,
+                    pharmacyCode: 'NT002',
+                    pharmacyName: 'Nhà thuốc Tâm An',
+                    area: 'Hoàng Mai',
+                    contactPerson: 'Chủ nhà thuốc',
+                    callDateTime: getOffsetDateTimeISO(0, 10, 45),
+                    status: 'issue',
+                    stockStatus: 'Tồn nhiều',
+                    posmStatus: 'Đạt chuẩn',
+                    feedbackTags: ['#Giá/Chiết khấu', '#Đối thủ'],
+                    notes: 'Anh Tuấn phản ánh giá nhập men vi sinh đang cao hơn hãng đối thủ 4% nên nhân viên ngại đẩy hàng. Cần gửi chính sách chiết khấu gói combo.',
+                    reminderId: 'rem_s2'
+                },
+                {
+                    id: 'call_s3',
+                    isSample: true,
+                    pharmacyCode: 'NT003',
+                    pharmacyName: 'Nhà thuốc Bảo Tín',
+                    area: 'Chương Mỹ',
+                    contactPerson: 'Dược sĩ đứng quầy',
+                    callDateTime: getOffsetDateTimeISO(-1, 15, 20),
+                    status: 'potential',
+                    stockStatus: 'Còn vừa đủ',
+                    posmStatus: 'Cần bổ sung POSM',
+                    feedbackTags: ['#Chậm ra hàng', '#Thiếu POSM'],
+                    notes: 'Dược sĩ mới đứng quầy chưa thuộc thành phần sản phẩm bổ gan. Đã tư vấn nhanh tại quầy, hẹn mang tờ rơi so sánh.',
+                    reminderId: 'rem_s3'
+                },
+                {
+                    id: 'call_s4',
+                    isSample: true,
+                    pharmacyCode: 'NT004',
+                    pharmacyName: 'Nhà thuốc Hồng Phúc',
+                    area: 'Hoài Đức',
+                    contactPerson: 'Chủ nhà thuốc',
+                    callDateTime: getOffsetDateTimeISO(-2, 14, 10),
+                    status: 'issue',
+                    stockStatus: 'Còn vừa đủ',
+                    posmStatus: 'Đạt chuẩn',
+                    feedbackTags: ['#Đổi trả/Date'],
+                    notes: 'Quầy báo có 2 hộp kem bôi da bị móp vỏ hộp lúc giao hàng và 1 hộp cận date 4 tháng cần hỗ trợ đổi.',
+                    reminderId: 'rem_s4'
+                }
+            ];
+
+            remindersData = [
+                {
+                    id: 'rem_s1',
+                    callId: 'call_s1',
+                    pharmacyCode: 'NT001',
+                    pharmacyName: 'Nhà thuốc Minh Châu',
+                    area: 'Hà Đông',
+                    task: 'Mang POSM/Tài liệu (1 kệ mica đầu quầy + tờ rơi)',
+                    dueDate: getOffsetDateISO(1),
+                    priority: 'medium',
+                    completed: false,
+                    isSample: true
+                },
+                {
+                    id: 'rem_s2',
+                    callId: 'call_s2',
+                    pharmacyCode: 'NT002',
+                    pharmacyName: 'Nhà thuốc Tâm An',
+                    area: 'Hoàng Mai',
+                    task: 'Gửi CTKM qua Zalo (Bảng chiết khấu combo 10 hộp)',
+                    dueDate: getOffsetDateISO(0),
+                    priority: 'high',
+                    completed: false,
+                    isSample: true
+                },
+                {
+                    id: 'rem_s3',
+                    callId: 'call_s3',
+                    pharmacyCode: 'NT003',
+                    pharmacyName: 'Nhà thuốc Bảo Tín',
+                    area: 'Chương Mỹ',
+                    task: 'Ghé lại chốt đơn & gửi tờ rơi hướng dẫn dược sĩ',
+                    dueDate: getOffsetDateISO(-1), // Quá hạn
+                    priority: 'high',
+                    completed: false,
+                    isSample: true
+                },
+                {
+                    id: 'rem_s4',
+                    callId: 'call_s4',
+                    pharmacyCode: 'NT004',
+                    pharmacyName: 'Nhà thuốc Hồng Phúc',
+                    area: 'Hoài Đức',
+                    task: 'Xử lý khiếu nại/Date (Đổi 2 hộp móp vỏ + 1 hộp cận date)',
+                    dueDate: getOffsetDateISO(2),
+                    priority: 'medium',
+                    completed: true,
+                    isSample: true
+                }
+            ];
+        }
+
+        // =====================================================================
+        // 5. INITIALIZATION & STORAGE SYNC
+        // =====================================================================
+        function initApp() {
+            const todayFormatted = new Date().toLocaleDateString('vi-VN', {
+                weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric'
+            });
+            document.getElementById('current-date-display').textContent = todayFormatted;
+
+            const savedCalls = localStorage.getItem(STORAGE_KEYS.CALLS);
+            const savedDir = localStorage.getItem(STORAGE_KEYS.DIRECTORY);
+            const savedRem = localStorage.getItem(STORAGE_KEYS.REMINDERS);
+
+            if (savedCalls !== null || savedDir !== null || savedRem !== null) {
+                try {
+                    callsData = savedCalls ? JSON.parse(savedCalls) : [];
+                    directoryData = savedDir ? JSON.parse(savedDir) : [];
+                    remindersData = savedRem ? JSON.parse(savedRem) : [];
+                } catch (e) {
+                    initSampleData();
+                    saveAllToStorage();
+                }
+            } else {
+                initSampleData();
+                saveAllToStorage();
+            }
+
+            renderStaticChips();
+            updateUI();
+
+            // Close dropdowns on outside click
+            document.addEventListener('click', (e) => {
+                const dropdown = document.getElementById('tools-dropdown');
+                const btn = document.getElementById('tools-menu-btn');
+                if (!dropdown.classList.contains('hidden') && !dropdown.contains(e.target) && !btn.contains(e.target)) {
+                    dropdown.classList.add('hidden');
+                }
+                const autoBox = document.getElementById('autocomplete-results');
+                const autoInput = document.getElementById('pharmacy-autocomplete-input');
+                if (autoBox && !autoBox.classList.contains('hidden') && !autoBox.contains(e.target) && e.target !== autoInput) {
+                    autoBox.classList.add('hidden');
+                }
+            });
+        }
+
+        function saveAllToStorage() {
+            localStorage.setItem(STORAGE_KEYS.CALLS, JSON.stringify(callsData));
+            localStorage.setItem(STORAGE_KEYS.DIRECTORY, JSON.stringify(directoryData));
+            localStorage.setItem(STORAGE_KEYS.REMINDERS, JSON.stringify(remindersData));
+            updateUI();
+        }
+
+        function updateUI() {
+            // Sample banner check
+            const hasSample = callsData.some(c => c.isSample) || directoryData.some(d => d.isSample) || remindersData.some(r => r.isSample);
+            document.getElementById('sample-banner').classList.toggle('hidden', !hasSample);
+            document.getElementById('clear-sample-btn').classList.toggle('hidden', !hasSample);
+
+            updateKPIs();
+            updateAreaDropdown();
+            updateDatalists();
+            renderActiveFilterBar();
+            renderMainView();
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // 6. KPI & MULTI-DIMENSIONAL FILTERING LOGIC
+        // =====================================================================
+        function updateKPIs() {
+            const todayISO = getOffsetDateISO(0);
+            const callsToday = callsData.filter(c => c.callDateTime && c.callDateTime.startsWith(todayISO)).length;
+            const closedCalls = callsData.filter(c => c.status === 'closed').length;
+            const issueCalls = callsData.filter(c => c.status === 'issue').length;
+
+            const pendingReminders = remindersData.filter(r => !r.completed);
+            const overdueCount = pendingReminders.filter(r => r.dueDate && r.dueDate < todayISO).length;
+
+            document.getElementById('kpi-total').textContent = callsData.length;
+            document.getElementById('kpi-today').textContent = callsToday;
+            document.getElementById('kpi-closed').textContent = closedCalls;
+            document.getElementById('kpi-issues').textContent = issueCalls;
+            document.getElementById('kpi-reminders').textContent = pendingReminders.length;
+            document.getElementById('kpi-overdue-sub').textContent = overdueCount > 0 ? `(${overdueCount} quá hạn)` : 'việc cần làm';
+
+            // Update Nav Badges
+            const remBadge = document.getElementById('badge-reminders-count');
+            remBadge.textContent = pendingReminders.length;
+            remBadge.classList.toggle('hidden', pendingReminders.length === 0);
+
+            document.getElementById('badge-pharmacies-count').textContent = directoryData.length;
+        }
+
+        function updateAreaDropdown() {
+            const select = document.getElementById('filter-area');
+            const currentVal = filterState.area;
+            
+            // Collect unique areas from both directory and calls
+            const areaCounts = {};
+            const sourceList = activeTab === 'pharmacies' ? directoryData : callsData;
+            
+            // Ensure all known areas appear
+            [...directoryData, ...callsData].forEach(item => {
+                const a = (item.area || '').trim();
+                if (a && !areaCounts[a]) areaCounts[a] = 0;
+            });
+            sourceList.forEach(item => {
+                const a = (item.area || '').trim();
+                if (a) areaCounts[a] = (areaCounts[a] || 0) + 1;
+            });
+
+            const sortedAreas = Object.keys(areaCounts).sort((a, b) => a.localeCompare(b, 'vi'));
+            let html = `<option value="all">Tất cả Quận / Huyện (${sourceList.length})</option>`;
+            sortedAreas.forEach(area => {
+                html += `<option value="${escapeHtml(area)}">${escapeHtml(area)} (${areaCounts[area]})</option>`;
+            });
+            select.innerHTML = html;
+            select.value = sortedAreas.includes(currentVal) ? currentVal : 'all';
+            filterState.area = select.value;
+        }
+
+        function renderStaticChips() {
+            // 1. Filter Tag Chips in Filter Bar
+            const filterTagContainer = document.getElementById('filter-tag-chips');
+            filterTagContainer.innerHTML = FEEDBACK_TAGS.map(tag => `
+                <button type="button" onclick="toggleFilterTag('${escapeJs(tag)}')" data-filter-tag="${escapeHtml(tag)}" class="filter-tag-chip shrink-0 px-2.5 py-1 rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-[11px] font-semibold transition">
+                    ${escapeHtml(tag)}
+                </button>
+            `).join('');
+
+            // 2. Feedback Tags inside Call Modal
+            const formTagsContainer = document.getElementById('feedback-tags-container');
+            formTagsContainer.innerHTML = FEEDBACK_TAGS.map(tag => `
+                <button type="button" onclick="toggleFormFeedbackTag('${escapeJs(tag)}')" data-tag="${escapeHtml(tag)}" class="feedback-tag-btn px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-medium transition hover:bg-slate-50">
+                    ${escapeHtml(tag)}
+                </button>
+            `).join('');
+
+            // 3. Reminder Presets inside Call Modal
+            const callRemPresets = document.getElementById('reminder-preset-chips');
+            callRemPresets.innerHTML = REMINDER_PRESETS.map(preset => `
+                <button type="button" onclick="applyReminderPreset('reminder-task', '${escapeJs(preset)}')" class="px-2.5 py-1 bg-white hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-lg text-[11px] font-semibold transition">
+                    + ${escapeHtml(preset)}
+                </button>
+            `).join('');
+
+            // 4. Reminder Presets inside Standalone Reminder Modal
+            const standalonePresets = document.getElementById('standalone-reminder-presets');
+            standalonePresets.innerHTML = REMINDER_PRESETS.map(preset => `
+                <button type="button" onclick="applyReminderPreset('rem-task-input', '${escapeJs(preset)}')" class="px-2 py-1 bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 rounded-lg text-[11px] font-semibold transition">
+                    + ${escapeHtml(preset)}
+                </button>
+            `).join('');
+        }
+
+        function onFilterChange() {
+            filterState.search = document.getElementById('filter-search').value.trim();
+            filterState.area = document.getElementById('filter-area').value;
+            filterState.status = document.getElementById('filter-status').value;
+            filterState.time = document.getElementById('filter-time').value;
+            filterState.customDate = document.getElementById('filter-custom-date').value;
+            filterState.reminder = document.getElementById('filter-reminder').value;
+
+            document.getElementById('clear-search-btn').classList.toggle('hidden', !filterState.search);
+            renderActiveFilterBar();
+            renderMainView();
+            lucide.createIcons();
+        }
+
+        function handleTimeFilterChange() {
+            const val = document.getElementById('filter-time').value;
+            const customWrapper = document.getElementById('custom-date-wrapper');
+            if (val === 'custom') {
+                customWrapper.classList.remove('hidden');
+                if (!document.getElementById('filter-custom-date').value) {
+                    document.getElementById('filter-custom-date').value = getOffsetDateISO(0);
+                }
+            } else {
+                customWrapper.classList.add('hidden');
+            }
+            onFilterChange();
+        }
+
+        function toggleFilterTag(tag) {
+            filterState.tag = (filterState.tag === tag) ? 'all' : tag;
+            document.querySelectorAll('.filter-tag-chip').forEach(btn => {
+                if (btn.dataset.filterTag === filterState.tag) {
+                    btn.className = 'filter-tag-chip shrink-0 px-2.5 py-1 rounded-full border border-teal-600 bg-teal-600 text-white text-[11px] font-bold transition shadow-xs';
+                } else {
+                    btn.className = 'filter-tag-chip shrink-0 px-2.5 py-1 rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-[11px] font-semibold transition';
+                }
+            });
+            renderActiveFilterBar();
+            renderMainView();
+            lucide.createIcons();
+        }
+
+        function handleKpiClick(type) {
+            if (activeTab !== 'calls') switchTab('calls');
+            resetAllFilters(false);
+            if (type === 'closed') {
+                document.getElementById('filter-status').value = 'closed';
+            } else if (type === 'issue') {
+                document.getElementById('filter-status').value = 'issue';
+            }
+            onFilterChange();
+        }
+
+        function resetAllFilters(triggerRender = true) {
+            filterState = {
+                search: '',
+                area: 'all',
+                status: 'all',
+                time: 'all',
+                customDate: '',
+                reminder: 'all',
+                tag: 'all'
+            };
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-area').value = 'all';
+            document.getElementById('filter-status').value = 'all';
+            document.getElementById('filter-time').value = 'all';
+            document.getElementById('filter-reminder').value = 'all';
+            document.getElementById('custom-date-wrapper').classList.add('hidden');
+            document.getElementById('clear-search-btn').classList.add('hidden');
+
+            document.querySelectorAll('.filter-tag-chip').forEach(btn => {
+                btn.className = 'filter-tag-chip shrink-0 px-2.5 py-1 rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-[11px] font-semibold transition';
+            });
+
+            if (triggerRender) {
+                renderActiveFilterBar();
+                renderMainView();
+                lucide.createIcons();
+            }
+        }
+
+        function renderActiveFilterBar() {
+            const pills = [];
+            if (filterState.search) pills.push({ key: 'search', label: `Từ khóa: "${filterState.search}"` });
+            if (filterState.area !== 'all') pills.push({ key: 'area', label: `Khu vực: ${filterState.area}` });
+            if (filterState.status !== 'all') pills.push({ key: 'status', label: `Trạng thái: ${STATUS_CONFIG[filterState.status]?.shortLabel}` });
+            if (filterState.time !== 'all') {
+                const timeLabels = { today: 'Hôm nay', yesterday: 'Hôm qua', '7days': '7 ngày qua', month: 'Tháng này', custom: `Ngày ${formatVNDate(filterState.customDate)}` };
+                pills.push({ key: 'time', label: `Thời gian: ${timeLabels[filterState.time]}` });
+            }
+            if (filterState.reminder !== 'all') {
+                pills.push({ key: 'reminder', label: filterState.reminder === 'overdue' ? 'Nhắc lịch quá hạn' : 'Có nhắc lịch chưa xong' });
+            }
+            if (filterState.tag !== 'all') {
+                pills.push({ key: 'tag', label: `Tag: ${filterState.tag}` });
+            }
+
+            const bar = document.getElementById('active-filters-bar');
+            const pillsContainer = document.getElementById('active-filter-pills');
+
+            if (pills.length === 0) {
+                bar.classList.add('hidden');
+                return;
+            }
+
+            bar.classList.remove('hidden');
+            pillsContainer.innerHTML = pills.map(p => `
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-xs font-semibold">
+                    ${escapeHtml(p.label)}
+                    <button onclick="clearSingleFilter('${p.key}')" class="hover:text-red-600 ml-0.5"><i data-lucide="x" class="w-3 h-3"></i></button>
+                </span>
+            `).join('');
+        }
+
+        function clearSingleFilter(key) {
+            if (key === 'search') { filterState.search = ''; document.getElementById('filter-search').value = ''; }
+            if (key === 'area') { filterState.area = 'all'; document.getElementById('filter-area').value = 'all'; }
+            if (key === 'status') { filterState.status = 'all'; document.getElementById('filter-status').value = 'all'; }
+            if (key === 'time') { filterState.time = 'all'; document.getElementById('filter-time').value = 'all'; document.getElementById('custom-date-wrapper').classList.add('hidden'); }
+            if (key === 'reminder') { filterState.reminder = 'all'; document.getElementById('filter-reminder').value = 'all'; }
+            if (key === 'tag') { toggleFilterTag(filterState.tag); return; }
+            onFilterChange();
+        }
+
+        function clearSearchInput() {
+            document.getElementById('filter-search').value = '';
+            onFilterChange();
+        }
+
+        function getFilteredCalls() {
+            const q = filterState.search.toLowerCase();
+            const todayISO = getOffsetDateISO(0);
+            const yesterdayISO = getOffsetDateISO(-1);
+            const sevenDaysAgoISO = getOffsetDateISO(-7);
+            const currentMonthPrefix = todayISO.slice(0, 7);
+
+            return callsData.filter(c => {
+                // 1. Search
+                if (q) {
+                    const matchCode = (c.pharmacyCode || '').toLowerCase().includes(q);
+                    const matchName = (c.pharmacyName || '').toLowerCase().includes(q);
+                    const matchArea = (c.area || '').toLowerCase().includes(q);
+                    const matchNotes = (c.notes || '').toLowerCase().includes(q);
+                    const matchTags = (c.feedbackTags || []).some(t => t.toLowerCase().includes(q));
+                    if (!matchCode && !matchName && !matchArea && !matchNotes && !matchTags) return false;
+                }
+
+                // 2. Area
+                if (filterState.area !== 'all' && (c.area || '').trim() !== filterState.area) return false;
+
+                // 3. Status
+                if (filterState.status !== 'all' && c.status !== filterState.status) return false;
+
+                // 4. Time
+                const callDateOnly = (c.callDateTime || '').slice(0, 10);
+                if (filterState.time === 'today' && callDateOnly !== todayISO) return false;
+                if (filterState.time === 'yesterday' && callDateOnly !== yesterdayISO) return false;
+                if (filterState.time === '7days' && callDateOnly < sevenDaysAgoISO) return false;
+                if (filterState.time === 'month' && !callDateOnly.startsWith(currentMonthPrefix)) return false;
+                if (filterState.time === 'custom' && filterState.customDate && callDateOnly !== filterState.customDate) return false;
+
+                // 5. Reminder status
+                if (filterState.reminder !== 'all') {
+                    const linkedRem = remindersData.find(r => r.id === c.reminderId || r.callId === c.id);
+                    if (!linkedRem || linkedRem.completed) return false;
+                    if (filterState.reminder === 'overdue' && linkedRem.dueDate >= todayISO) return false;
+                }
+
+                // 6. Tag
+                if (filterState.tag !== 'all') {
+                    if (!c.feedbackTags || !c.feedbackTags.includes(filterState.tag)) return false;
+                }
+
+                return true;
+            }).sort((a, b) => new Date(b.callDateTime) - new Date(a.callDateTime));
+        }
+
+        function getFilteredDirectory() {
+            const q = filterState.search.toLowerCase();
+            const todayISO = getOffsetDateISO(0);
+
+            return directoryData.filter(d => {
+                if (q) {
+                    const matchCode = (d.code || '').toLowerCase().includes(q);
+                    const matchName = (d.name || '').toLowerCase().includes(q);
+                    const matchArea = (d.area || '').toLowerCase().includes(q);
+                    if (!matchCode && !matchName && !matchArea) return false;
+                }
+                if (filterState.area !== 'all' && (d.area || '').trim() !== filterState.area) return false;
+
+                if (filterState.reminder !== 'all') {
+                    const pRems = remindersData.filter(r => !r.completed && isSamePharmacy(r, d));
+                    if (pRems.length === 0) return false;
+                    if (filterState.reminder === 'overdue' && !pRems.some(r => r.dueDate < todayISO)) return false;
+                }
+
+                return true;
+            });
+        }
+
+        function isSamePharmacy(itemA, itemB) {
+            const codeA = (itemA.pharmacyCode || itemA.code || '').trim().toLowerCase();
+            const codeB = (itemB.pharmacyCode || itemB.code || '').trim().toLowerCase();
+            if (codeA && codeB) return codeA === codeB;
+            const nameA = (itemA.pharmacyName || itemA.name || '').trim().toLowerCase();
+            const nameB = (itemB.pharmacyName || itemB.name || '').trim().toLowerCase();
+            return nameA && nameB && nameA === nameB;
+        }
+
+        // =====================================================================
+        // 7. TAB NAVIGATION & VIEW RENDERING
+        // =====================================================================
+        function switchTab(tabName) {
+            activeTab = tabName;
+
+            // Update Tab Button Styles
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                if (btn.id === `nav-${tabName}`) {
+                    btn.className = 'nav-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-teal-600 text-white shadow-xs';
+                } else {
+                    btn.className = 'nav-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-50';
+                }
+            });
+
+            // Toggle Filter Section Visibility & Contextual Controls
+            const filterSection = document.getElementById('filter-section');
+            const dirImportBtn = document.getElementById('directory-import-btn');
+            const statusWrapper = document.getElementById('filter-status-wrapper');
+            const timeWrapper = document.getElementById('filter-time-wrapper');
+            const tagRow = document.getElementById('tag-filter-row');
+
+            if (tabName === 'calls') {
+                filterSection.classList.remove('hidden');
+                dirImportBtn.classList.add('hidden');
+                dirImportBtn.classList.remove('flex');
+                statusWrapper.classList.remove('hidden');
+                timeWrapper.classList.remove('hidden');
+                tagRow.classList.remove('hidden');
+            } else if (tabName === 'pharmacies') {
+                filterSection.classList.remove('hidden');
+                dirImportBtn.classList.remove('hidden');
+                dirImportBtn.classList.add('flex');
+                statusWrapper.classList.add('hidden');
+                timeWrapper.classList.add('hidden');
+                tagRow.classList.add('hidden');
+            } else {
+                filterSection.classList.add('hidden');
+            }
+
+            updateAreaDropdown();
+            renderMainView();
+            lucide.createIcons();
+        }
+
+        function renderMainView() {
+            const container = document.getElementById('main-view-container');
+            if (activeTab === 'calls') {
+                renderCallsTab(container);
+            } else if (activeTab === 'reminders') {
+                renderRemindersTab(container);
+            } else if (activeTab === 'pharmacies') {
+                renderDirectoryTab(container);
+            } else if (activeTab === 'stats') {
+                renderStatsTab(container);
+            }
+        }
+
+        // --- TAB 1: NHẬT KÝ CALL ---
+        function renderCallsTab(container) {
+            const filtered = getFilteredCalls();
+            const todayISO = getOffsetDateISO(0);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+                        <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto">
+                            <i data-lucide="clipboard-list" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-700 text-base">Không tìm thấy cuộc Call nào</h3>
+                        <p class="text-xs text-slate-500 max-w-xs mx-auto">Thử xóa bộ lọc hiện tại hoặc bấm nút "Ghi nhận Call" để thêm lịch sử đi tuyến mới.</p>
+                        <div class="flex justify-center gap-2">
+                            <button onclick="resetAllFilters()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">Xóa bộ lọc</button>
+                            <button onclick="openCallModal()" class="inline-flex items-center gap-1.5 bg-teal-600 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-teal-700">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Ghi nhận Call
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(call => {
+                const st = STATUS_CONFIG[call.status] || STATUS_CONFIG.potential;
+                const linkedRem = remindersData.find(r => r.id === call.reminderId || r.callId === call.id);
+
+                const tagsHtml = (call.feedbackTags || []).map(tag => {
+                    const isGood = tag === '#Phản hồi tốt';
+                    const cls = isGood ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200';
+                    return `<span class="px-2 py-0.5 rounded-md border text-[11px] font-semibold ${cls}">${escapeHtml(tag)}</span>`;
+                }).join('');
+
+                // Reminder box attached to Call Card
+                let reminderBoxHtml = '';
+                if (linkedRem) {
+                    const isOverdue = !linkedRem.completed && linkedRem.dueDate < todayISO;
+                    const isToday = !linkedRem.completed && linkedRem.dueDate === todayISO;
+                    const prio = PRIORITY_CONFIG[linkedRem.priority] || PRIORITY_CONFIG.medium;
+
+                    let boxStyle = 'bg-amber-50/80 border-amber-200 text-amber-950';
+                    let dateTag = `Hẹn ${formatVNDate(linkedRem.dueDate)}`;
+                    if (linkedRem.completed) {
+                        boxStyle = 'bg-slate-50 border-slate-200 text-slate-400';
+                        dateTag = `Đã xong (${formatVNDate(linkedRem.dueDate)})`;
+                    } else if (isOverdue) {
+                        boxStyle = 'bg-red-50 border-red-200 text-red-900';
+                        dateTag = `Quá hạn (${formatVNDate(linkedRem.dueDate)})`;
+                    } else if (isToday) {
+                        boxStyle = 'bg-orange-50 border-orange-200 text-orange-950';
+                        dateTag = `Hôm nay (${formatVNDate(linkedRem.dueDate)})`;
+                    }
+
+                    reminderBoxHtml = `
+                        <div class="mt-2.5 p-2.5 rounded-xl border ${boxStyle} flex items-start justify-between gap-2.5">
+                            <label class="flex items-start gap-2.5 cursor-pointer flex-1 select-none">
+                                <input type="checkbox" ${linkedRem.completed ? 'checked' : ''} onchange="toggleReminderComplete('${linkedRem.id}')" class="mt-0.5 w-4 h-4 rounded text-teal-600 focus:ring-teal-500 cursor-pointer">
+                                <div class="text-xs leading-snug">
+                                    <div class="font-bold flex flex-wrap items-center gap-1.5 ${linkedRem.completed ? 'line-through' : ''}">
+                                        <span>🔔 Nhắc lịch: ${escapeHtml(linkedRem.task)}</span>
+                                    </div>
+                                    <div class="text-[11px] mt-0.5 opacity-80 flex items-center gap-2">
+                                        <span class="font-semibold">${dateTag}</span>
+                                        <span>•</span>
+                                        <span>Ưu tiên: ${prio.label}</span>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    `;
+                }
+
+                return `
+                <article class="bg-white rounded-2xl border border-slate-200/90 border-l-4 ${st.borderLeft} shadow-xs p-4 transition hover:shadow-md">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                ${call.pharmacyCode ? `<span class="px-2 py-0.5 bg-teal-50 text-teal-800 border border-teal-200 rounded-md text-xs font-extrabold tracking-wide">${escapeHtml(call.pharmacyCode)}</span>` : ''}
+                                <h3 onclick="openPharmacyDetail('${escapeJs(call.pharmacyCode)}', '${escapeJs(call.pharmacyName)}')" class="font-bold text-base text-slate-800 hover:text-teal-700 cursor-pointer">
+                                    ${escapeHtml(call.pharmacyName)}
+                                </h3>
+                                ${call.isSample ? '<span class="text-[10px] uppercase font-bold px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded">Mẫu</span>' : ''}
+                            </div>
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 mt-1">
+                                ${call.area ? `<span class="flex items-center gap-1 font-medium text-slate-600"><i data-lucide="map-pin" class="w-3 h-3 text-teal-600"></i> ${escapeHtml(call.area)}</span><span>•</span>` : ''}
+                                <span>Tiếp xúc: <strong class="font-semibold text-slate-600">${escapeHtml(call.contactPerson || 'Chủ quầy')}</strong></span>
+                                <span>•</span>
+                                <span class="text-slate-400">${formatDisplayDateTime(call.callDateTime)}</span>
+                            </div>
+                        </div>
+
+                        <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-bold ${st.badgeBg}">
+                            <span class="w-2 h-2 rounded-full ${st.dot}"></span>
+                            <span class="hidden sm:inline">${st.label}</span>
+                            <span class="sm:hidden">${st.shortLabel}</span>
+                        </span>
+                    </div>
+
+                    <!-- Quick Counter Metrics -->
+                    <div class="flex flex-wrap items-center gap-2 mt-2.5 text-[11px] text-slate-600">
+                        <span class="bg-slate-50 border border-slate-200/80 px-2 py-0.5 rounded-md">
+                            📦 Tồn kho: <strong>${escapeHtml(call.stockStatus || 'Còn vừa đủ')}</strong>
+                        </span>
+                        <span class="bg-slate-50 border border-slate-200/80 px-2 py-0.5 rounded-md">
+                            🏷️ Trưng bày: <strong>${escapeHtml(call.posmStatus || 'Đạt chuẩn')}</strong>
+                        </span>
+                    </div>
+
+                    <!-- Feedback Tags & Notes -->
+                    ${(tagsHtml || call.notes) ? `
+                    <div class="mt-2.5 pt-2.5 border-t border-slate-100 space-y-2">
+                        ${tagsHtml ? `<div class="flex flex-wrap gap-1.5">${tagsHtml}</div>` : ''}
+                        ${call.notes ? `<p class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50/80 p-2.5 rounded-xl border border-slate-100">${escapeHtml(call.notes)}</p>` : ''}
+                    </div>
+                    ` : ''}
+
+                    <!-- Attached Reminder Box -->
+                    ${reminderBoxHtml}
+
+                    <!-- Footer Actions -->
+                    <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <button onclick="openPharmacyDetail('${escapeJs(call.pharmacyCode)}', '${escapeJs(call.pharmacyName)}')" class="text-xs font-semibold text-teal-700 hover:text-teal-800 flex items-center gap-1">
+                            <i data-lucide="history" class="w-3.5 h-3.5"></i> Lịch sử quầy
+                        </button>
+                        <div class="flex items-center gap-1">
+                            <button onclick="openCallModal('${call.id}')" class="px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-xl flex items-center gap-1 transition">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Sửa
+                            </button>
+                            <button onclick="openConfirmModal('delete_call', '${call.id}')" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition" title="Xóa">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        // --- TAB 2: NHẮC LỊCH & VIỆC CẦN LÀM ---
+        function renderRemindersTab(container) {
+            const todayISO = getOffsetDateISO(0);
+
+            const overdue = [];
+            const today = [];
+            const upcoming = [];
+            const completed = [];
+
+            remindersData.forEach(r => {
+                if (r.completed) {
+                    completed.push(r);
+                } else if (r.dueDate < todayISO) {
+                    overdue.push(r);
+                } else if (r.dueDate === todayISO) {
+                    today.push(r);
+                } else {
+                    upcoming.push(r);
+                }
+            });
+
+            // Sort each group
+            const sortByDateAndPrio = (a, b) => {
+                if (a.dueDate !== b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+                const prioWeight = { high: 1, medium: 2, low: 3 };
+                return (prioWeight[a.priority] || 2) - (prioWeight[b.priority] || 2);
+            };
+            overdue.sort(sortByDateAndPrio);
+            today.sort(sortByDateAndPrio);
+            upcoming.sort(sortByDateAndPrio);
+            completed.sort((a, b) => b.dueDate.localeCompare(a.dueDate));
+
+            const renderGroup = (title, items, borderClass, headerBg, badgeClass) => {
+                if (items.length === 0) return '';
+                return `
+                <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs">
+                    <div class="px-4 py-3 ${headerBg} border-b border-slate-100 flex items-center justify-between">
+                        <h3 class="font-bold text-sm flex items-center gap-2">${title}</h3>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${badgeClass}">${items.length}</span>
+                    </div>
+                    <div class="divide-y divide-slate-100">
+                        ${items.map(r => {
+                            const prio = PRIORITY_CONFIG[r.priority] || PRIORITY_CONFIG.medium;
+                            return `
+                            <div class="p-3.5 border-l-4 ${borderClass} flex items-start justify-between gap-3 hover:bg-slate-50/60 transition">
+                                <label class="flex items-start gap-3 cursor-pointer flex-1 select-none">
+                                    <input type="checkbox" ${r.completed ? 'checked' : ''} onchange="toggleReminderComplete('${r.id}')" class="mt-1 w-4 h-4 rounded text-teal-600 focus:ring-teal-500 cursor-pointer">
+                                    <div class="space-y-1">
+                                        <div class="text-sm font-bold ${r.completed ? 'line-through text-slate-400' : 'text-slate-800'}">
+                                            ${escapeHtml(r.task)}
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                                            ${r.pharmacyCode ? `<span class="px-1.5 py-0.5 bg-teal-50 text-teal-800 font-bold rounded text-[11px]">${escapeHtml(r.pharmacyCode)}</span>` : ''}
+                                            ${r.pharmacyName ? `<span class="font-semibold text-slate-700">${escapeHtml(r.pharmacyName)}</span>` : '<span class="italic text-slate-400">Việc chung</span>'}
+                                            ${r.area ? `<span>• ${escapeHtml(r.area)}</span>` : ''}
+                                            <span>•</span>
+                                            <span class="font-semibold ${!r.completed && r.dueDate < todayISO ? 'text-red-600' : 'text-slate-600'}">📅 ${formatVNDate(r.dueDate)}</span>
+                                            <span class="px-2 py-0.5 rounded border text-[10px] font-bold ${prio.badge}">${prio.icon} ${prio.label}</span>
+                                        </div>
+                                    </div>
+                                </label>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button onclick="openReminderModal('${r.id}')" class="p-1.5 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition" title="Sửa nhắc lịch">
+                                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="openConfirmModal('delete_reminder', '${r.id}')" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Xóa nhắc lịch">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+                `;
+            };
+
+            container.innerHTML = `
+                <!-- Top Action Bar -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-bold text-base text-slate-800">Quản lý Nhắc lịch & Việc cần làm</h2>
+                        <p class="text-xs text-slate-500">Tự động đồng bộ từ các cuộc call hoặc thêm mới độc lập</p>
+                    </div>
+                    <button onclick="openReminderModal()" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-xs transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Thêm nhắc lịch mới
+                    </button>
+                </div>
+
+                ${remindersData.length === 0 ? `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+                        <i data-lucide="calendar-check" class="w-10 h-10 text-slate-300 mx-auto"></i>
+                        <h3 class="font-bold text-slate-700">Chưa có nhắc lịch nào</h3>
+                        <p class="text-xs text-slate-500">Bạn có thể tạo nhắc lịch khi ghi nhận Call hoặc bấm nút "Thêm nhắc lịch mới" ở trên.</p>
+                    </div>
+                ` : `
+                    <div class="space-y-4">
+                        ${renderGroup('🚨 Quá hạn cần xử lý ngay', overdue, 'border-l-red-500', 'bg-red-50/80 text-red-900', 'bg-red-600 text-white')}
+                        ${renderGroup('🔥 Hôm nay cần làm', today, 'border-l-orange-500', 'bg-orange-50/80 text-orange-900', 'bg-orange-500 text-white')}
+                        ${renderGroup('📅 Sắp tới', upcoming, 'border-l-blue-500', 'bg-blue-50/80 text-blue-900', 'bg-blue-600 text-white')}
+                        ${renderGroup('✅ Đã hoàn thành', completed, 'border-l-emerald-500', 'bg-slate-50 text-slate-600', 'bg-slate-200 text-slate-700')}
+                    </div>
+                `}
+            `;
+        }
+
+        // --- TAB 3: DANH BẠ & HỒ SƠ NHÀ THUỐC ---
+        function renderDirectoryTab(container) {
+            const filteredDir = getFilteredDirectory();
+            const todayISO = getOffsetDateISO(0);
+
+            if (filteredDir.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+                        <div class="w-14 h-14 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mx-auto">
+                            <i data-lucide="store" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-700 text-base">Chưa có nhà thuốc phù hợp trong danh bạ</h3>
+                        <p class="text-xs text-slate-500 max-w-sm mx-auto">Bạn có thể copy danh sách Mã KH, Tên nhà thuốc, Quận/Huyện từ Excel và dán hàng loạt chỉ trong 5 giây.</p>
+                        <button onclick="openExcelImportModal()" class="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Dán danh sách từ Excel ngay
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    ${filteredDir.map(p => {
+                        const pCalls = callsData
+                            .filter(c => isSamePharmacy(c, p))
+                            .sort((a, b) => new Date(b.callDateTime) - new Date(a.callDateTime));
+                        
+                        const latestCall = pCalls[0];
+                        const st = latestCall ? (STATUS_CONFIG[latestCall.status] || STATUS_CONFIG.potential) : null;
+                        const pendingRems = remindersData.filter(r => !r.completed && isSamePharmacy(r, p));
+                        const allTags = [...new Set(pCalls.flatMap(c => c.feedbackTags || []))];
+
+                        return `
+                        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 flex flex-col justify-between hover:shadow-md transition">
+                            <div>
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            ${p.code ? `<span class="px-2 py-0.5 bg-teal-50 text-teal-800 border border-teal-200 rounded-md text-xs font-extrabold">${escapeHtml(p.code)}</span>` : ''}
+                                            <h3 onclick="openPharmacyDetail('${escapeJs(p.code)}', '${escapeJs(p.name)}')" class="font-bold text-base text-slate-800 hover:text-teal-700 cursor-pointer">
+                                                ${escapeHtml(p.name)}
+                                            </h3>
+                                        </div>
+                                        <p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-teal-600"></i>
+                                            <span class="font-semibold text-slate-600">${escapeHtml(p.area || 'Chưa rõ khu vực')}</span>
+                                            <span>•</span>
+                                            <span>${pCalls.length} lượt call</span>
+                                        </p>
+                                    </div>
+
+                                    ${st ? `
+                                        <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-bold ${st.badgeBg}">
+                                            <span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span>
+                                            ${st.shortLabel}
+                                        </span>
+                                    ` : `<span class="shrink-0 px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-semibold">Chưa đi call</span>`}
+                                </div>
+
+                                ${pendingRems.length > 0 ? `
+                                    <div class="mt-2.5 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold flex items-center gap-1.5">
+                                        <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
+                                        <span class="truncate">Nhắc lịch: ${escapeHtml(pendingRems[0].task)} (${formatVNDate(pendingRems[0].dueDate)})</span>
+                                    </div>
+                                ` : ''}
+
+                                ${allTags.length > 0 ? `
+                                    <div class="flex flex-wrap gap-1 mt-2.5">
+                                        ${allTags.map(t => `<span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[11px] font-medium">${escapeHtml(t)}</span>`).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>
+
+                            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <button onclick="openPharmacyDetail('${escapeJs(p.code)}', '${escapeJs(p.name)}')" class="text-xs font-bold text-teal-700 hover:text-teal-800 flex items-center gap-1">
+                                    <i data-lucide="history" class="w-3.5 h-3.5"></i> Hồ sơ (${pCalls.length})
+                                </button>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="openCallModalWithPharmacy('${escapeJs(p.code)}', '${escapeJs(p.name)}', '${escapeJs(p.area)}')" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold flex items-center gap-1 transition">
+                                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Ghi nhận Call
+                                    </button>
+                                    <button onclick="openConfirmModal('delete_pharmacy', '${p.id}')" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition" title="Xóa khỏi danh bạ">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        // --- TAB 4: THỐNG KÊ PHẢN ÁNH ---
+        function renderStatsTab(container) {
+            const totalCalls = callsData.length;
+            
+            // Count by Status
+            const statusCounts = { closed: 0, potential: 0, issue: 0, rejected: 0 };
+            callsData.forEach(c => { if (statusCounts[c.status] !== undefined) statusCounts[c.status]++; });
+
+            // Count by Feedback Tags
+            const tagCounts = {};
+            FEEDBACK_TAGS.forEach(t => tagCounts[t] = 0);
+            callsData.forEach(c => {
+                (c.feedbackTags || []).forEach(t => {
+                    tagCounts[t] = (tagCounts[t] || 0) + 1;
+                });
+            });
+            const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]);
+            const maxTagCount = Math.max(...sortedTags.map(s => s[1]), 1);
+
+            // Count by Area
+            const areaStats = {};
+            callsData.forEach(c => {
+                const a = (c.area || 'Chưa phân loại').trim();
+                if (!areaStats[a]) areaStats[a] = { total: 0, closed: 0, issue: 0 };
+                areaStats[a].total++;
+                if (c.status === 'closed') areaStats[a].closed++;
+                if (c.status === 'issue') areaStats[a].issue++;
+            });
+            const sortedAreas = Object.entries(areaStats).sort((a, b) => b[1].total - a[1].total);
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- Chart 1: Tần suất các nhóm Phản ánh -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+                        <div>
+                            <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                                <i data-lucide="message-square-warning" class="w-5 h-5 text-orange-500"></i>
+                                Thống kê Phản ánh từ Nhà thuốc
+                            </h3>
+                            <p class="text-xs text-slate-500">Bấm vào từng nhóm phản ánh để xem danh sách nhà thuốc liên quan</p>
+                        </div>
+
+                        <div class="space-y-3">
+                            ${sortedTags.map(([tag, count]) => {
+                                const pct = Math.round((count / maxTagCount) * 100);
+                                const isGood = tag === '#Phản hồi tốt';
+                                const barColor = isGood ? 'bg-emerald-500' : 'bg-orange-500';
+                                return `
+                                <div onclick="jumpToTagFilter('${escapeJs(tag)}')" class="cursor-pointer group">
+                                    <div class="flex items-center justify-between text-xs font-bold mb-1">
+                                        <span class="text-slate-700 group-hover:text-teal-700 transition">${escapeHtml(tag)}</span>
+                                        <span class="text-slate-600">${count} lượt</span>
+                                    </div>
+                                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${count > 0 ? Math.max(pct, 6) : 0}%"></div>
+                                    </div>
+                                </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Chart 2: Tỷ lệ kết quả Call & Hiệu suất theo Quận/Huyện -->
+                    <div class="space-y-4">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-3">
+                            <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                                <i data-lucide="pie-chart" class="w-5 h-5 text-teal-600"></i>
+                                Cơ cấu kết quả Call (${totalCalls} lượt)
+                            </h3>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                ${Object.entries(STATUS_CONFIG).map(([key, cfg]) => {
+                                    const cnt = statusCounts[key] || 0;
+                                    const pct = totalCalls > 0 ? Math.round((cnt / totalCalls) * 100) : 0;
+                                    return `
+                                    <div class="p-3 rounded-xl border ${cfg.badgeBg}">
+                                        <div class="text-xs font-bold">${cfg.shortLabel}</div>
+                                        <div class="flex items-baseline justify-between mt-1">
+                                            <span class="text-xl font-extrabold">${cnt}</span>
+                                            <span class="text-xs font-bold opacity-80">${pct}%</span>
+                                        </div>
+                                    </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-3">
+                            <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                                <i data-lucide="map" class="w-5 h-5 text-blue-600"></i>
+                                Phân bổ đi tuyến theo Quận / Huyện
+                            </h3>
+                            <div class="divide-y divide-slate-100">
+                                ${sortedAreas.length === 0 ? '<p class="text-xs text-slate-400">Chưa có dữ liệu khu vực.</p>' : sortedAreas.map(([area, st]) => `
+                                    <div class="py-2.5 flex items-center justify-between text-xs">
+                                        <span class="font-bold text-slate-700">${escapeHtml(area)}</span>
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2 py-0.5 bg-slate-100 rounded font-bold text-slate-700">${st.total} call</span>
+                                            <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded font-bold">${st.closed} chốt</span>
+                                            <span class="px-2 py-0.5 bg-orange-50 text-orange-700 rounded font-bold">${st.issue} phản ánh</span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function jumpToTagFilter(tag) {
+            switchTab('calls');
+            resetAllFilters(false);
+            toggleFilterTag(tag);
+        }
+
+        // =====================================================================
+        // 8. CALL MODAL & AUTOCOMPLETE FROM DIRECTORY
+        // =====================================================================
+        function updateDatalists() {
+            const areas = [...new Set([...directoryData, ...callsData].map(x => (x.area || '').trim()).filter(Boolean))];
+            document.getElementById('area-suggestions').innerHTML = areas.map(a => `<option value="${escapeHtml(a)}">`).join('');
+
+            document.getElementById('directory-names-list').innerHTML = directoryData.map(d => 
+                `<option value="${escapeHtml(d.name)}">${d.code ? escapeHtml(d.code) + ' - ' : ''}${escapeHtml(d.area || '')}</option>`
+            ).join('');
+        }
+
+        function handleDirectoryAutocomplete(query) {
+            const box = document.getElementById('autocomplete-results');
+            const q = query.trim().toLowerCase();
+            if (!q) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            const matches = directoryData.filter(d => 
+                (d.code && d.code.toLowerCase().includes(q)) ||
+                (d.name && d.name.toLowerCase().includes(q)) ||
+                (d.area && d.area.toLowerCase().includes(q))
+            ).slice(0, 8);
+
+            if (matches.length === 0) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            box.innerHTML = matches.map(m => `
+                <button type="button" onclick="selectAutocompletePharmacy('${escapeJs(m.code)}', '${escapeJs(m.name)}', '${escapeJs(m.area)}')" class="w-full px-3.5 py-2.5 text-left hover:bg-teal-50 flex items-center justify-between gap-2 transition">
+                    <div>
+                        <span class="font-bold text-xs text-teal-800 bg-teal-100 px-1.5 py-0.5 rounded mr-1.5">${escapeHtml(m.code || 'N/A')}</span>
+                        <span class="font-bold text-xs sm:text-sm text-slate-800">${escapeHtml(m.name)}</span>
+                    </div>
+                    <span class="text-xs text-slate-500 shrink-0">${escapeHtml(m.area || '')}</span>
+                </button>
+            `).join('');
+            box.classList.remove('hidden');
+        }
+
+        function selectAutocompletePharmacy(code, name, area) {
+            document.getElementById('pharmacy-code').value = code || '';
+            document.getElementById('pharmacy-name').value = name || '';
+            document.getElementById('pharmacy-area').value = area || '';
+            document.getElementById('pharmacy-autocomplete-input').value = '';
+            document.getElementById('autocomplete-results').classList.add('hidden');
+        }
+
+        function updateCallFormChipsUI() {
+            ['contactPerson', 'stockStatus', 'posmStatus', 'reminderPriority'].forEach(field => {
+                document.querySelectorAll(`.chip-${field}`).forEach(btn => {
+                    if (btn.dataset.val === formState[field]) {
+                        btn.className = `chip-${field} py-2 px-2 rounded-xl border text-xs font-bold transition bg-teal-600 text-white border-teal-600 shadow-xs text-center`;
+                    } else {
+                        btn.className = `chip-${field} py-2 px-2 rounded-xl border text-xs font-semibold transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50 text-center`;
+                    }
+                });
+            });
+
+            document.querySelectorAll('.status-btn').forEach(btn => {
+                const st = btn.dataset.status;
+                if (st === formState.status) {
+                    const rings = {
+                        closed: 'border-emerald-500 bg-emerald-50/70 ring-1 ring-emerald-500',
+                        potential: 'border-blue-500 bg-blue-50/70 ring-1 ring-blue-500',
+                        issue: 'border-orange-500 bg-orange-50/70 ring-1 ring-orange-500',
+                        rejected: 'border-red-500 bg-red-50/70 ring-1 ring-red-500'
+                    };
+                    btn.className = `status-btn flex items-center gap-2.5 p-2.5 rounded-xl border-2 text-left transition ${rings[st]}`;
+                } else {
+                    btn.className = `status-btn flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-left transition`;
+                }
+            });
+
+            document.querySelectorAll('.feedback-tag-btn').forEach(btn => {
+                const tag = btn.dataset.tag;
+                if (formState.feedbackTags.includes(tag)) {
+                    btn.className = 'feedback-tag-btn px-3 py-1.5 rounded-xl border border-teal-600 bg-teal-600 text-white text-xs font-bold transition shadow-xs';
+                } else {
+                    btn.className = 'feedback-tag-btn px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-medium transition hover:bg-slate-50';
+                }
+            });
+        }
+
+        function selectSingleChip(field, value) {
+            formState[field] = value;
+            updateCallFormChipsUI();
+        }
+
+        function selectStatus(statusKey) {
+            formState.status = statusKey;
+            updateCallFormChipsUI();
+        }
+
+        function toggleFormFeedbackTag(tag) {
+            const idx = formState.feedbackTags.indexOf(tag);
+            if (idx > -1) formState.feedbackTags.splice(idx, 1);
+            else formState.feedbackTags.push(tag);
+            updateCallFormChipsUI();
+        }
+
+        function applyReminderPreset(inputId, presetText) {
+            const input = document.getElementById(inputId);
+            if (!input.value.trim()) {
+                input.value = presetText;
+            } else if (!input.value.includes(presetText)) {
+                input.value = `${input.value.trim()} - ${presetText}`;
+            }
+            input.focus();
+        }
+
+        function setCallReminderDate(daysOffset) {
+            document.getElementById('reminder-date').value = getOffsetDateISO(daysOffset);
+        }
+
+        function openCallModal(editCallId = null) {
+            const modal = document.getElementById('call-modal');
+            document.getElementById('call-form').reset();
+            document.getElementById('autocomplete-results').classList.add('hidden');
+
+            if (editCallId) {
+                const call = callsData.find(c => c.id === editCallId);
+                if (!call) return;
+                document.getElementById('modal-title').textContent = 'Cập nhật thông tin Call';
+                document.getElementById('call-id').value = call.id;
+                document.getElementById('pharmacy-code').value = call.pharmacyCode || '';
+                document.getElementById('pharmacy-name').value = call.pharmacyName || '';
+                document.getElementById('pharmacy-area').value = call.area || '';
+                document.getElementById('call-datetime').value = call.callDateTime;
+                document.getElementById('call-notes').value = call.notes || '';
+
+                const linkedRem = remindersData.find(r => r.id === call.reminderId || r.callId === call.id);
+                document.getElementById('reminder-task').value = linkedRem ? linkedRem.task : '';
+                document.getElementById('reminder-date').value = linkedRem ? linkedRem.dueDate : getOffsetDateISO(3);
+
+                formState = {
+                    contactPerson: call.contactPerson || 'Chủ nhà thuốc',
+                    status: call.status || 'potential',
+                    stockStatus: call.stockStatus || 'Còn vừa đủ',
+                    posmStatus: call.posmStatus || 'Đạt chuẩn',
+                    feedbackTags: [...(call.feedbackTags || [])],
+                    reminderPriority: linkedRem ? linkedRem.priority : 'medium'
+                };
+            } else {
+                document.getElementById('modal-title').textContent = 'Ghi nhận Call mới';
+                document.getElementById('call-id').value = '';
+                document.getElementById('call-datetime').value = getOffsetDateTimeISO(0, new Date().getHours(), new Date().getMinutes());
+                document.getElementById('reminder-date').value = getOffsetDateISO(3);
+
+                formState = {
+                    contactPerson: 'Chủ nhà thuốc',
+                    status: 'potential',
+                    stockStatus: 'Còn vừa đủ',
+                    posmStatus: 'Đạt chuẩn',
+                    feedbackTags: [],
+                    reminderPriority: 'medium'
+                };
+            }
+
+            updateCallFormChipsUI();
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function openCallModalWithPharmacy(code, name, area) {
+            closePharmacyDetailModal();
+            openCallModal();
+            document.getElementById('pharmacy-code').value = code || '';
+            document.getElementById('pharmacy-name').value = name || '';
+            document.getElementById('pharmacy-area').value = area || '';
+        }
+
+        function closeCallModal() {
+            document.getElementById('call-modal').classList.add('hidden');
+        }
+
+        function saveCall(e) {
+            e.preventDefault();
+            const editId = document.getElementById('call-id').value;
+            const pCode = document.getElementById('pharmacy-code').value.trim().toUpperCase();
+            const pName = document.getElementById('pharmacy-name').value.trim();
+            const pArea = document.getElementById('pharmacy-area').value.trim();
+            if (!pName) return;
+
+            const callId = editId || 'call_' + Date.now();
+            const remTask = document.getElementById('reminder-task').value.trim();
+            const remDate = document.getElementById('reminder-date').value || getOffsetDateISO(3);
+
+            // Auto-upsert into Directory if not exists
+            const existingDirIdx = directoryData.findIndex(d => 
+                (pCode && d.code && d.code.toLowerCase() === pCode.toLowerCase()) ||
+                (d.name.toLowerCase() === pName.toLowerCase())
+            );
+            if (existingDirIdx === -1) {
+                directoryData.unshift({
+                    id: 'dir_' + Date.now(),
+                    code: pCode,
+                    name: pName,
+                    area: pArea,
+                    isSample: false
+                });
+            } else {
+                if (pCode && !directoryData[existingDirIdx].code) directoryData[existingDirIdx].code = pCode;
+                if (pArea && !directoryData[existingDirIdx].area) directoryData[existingDirIdx].area = pArea;
+            }
+
+            // Handle Linked Reminder Sync
+            let reminderId = null;
+            const existingRemIdx = remindersData.findIndex(r => r.callId === callId);
+
+            if (remTask) {
+                if (existingRemIdx > -1) {
+                    reminderId = remindersData[existingRemIdx].id;
+                    remindersData[existingRemIdx] = {
+                        ...remindersData[existingRemIdx],
+                        pharmacyCode: pCode,
+                        pharmacyName: pName,
+                        area: pArea,
+                        task: remTask,
+                        dueDate: remDate,
+                        priority: formState.reminderPriority,
+                        isSample: false
+                    };
+                } else {
+                    reminderId = 'rem_' + Date.now();
+                    remindersData.unshift({
+                        id: reminderId,
+                        callId: callId,
+                        pharmacyCode: pCode,
+                        pharmacyName: pName,
+                        area: pArea,
+                        task: remTask,
+                        dueDate: remDate,
+                        priority: formState.reminderPriority,
+                        completed: false,
+                        isSample: false
+                    });
+                }
+            } else if (existingRemIdx > -1) {
+                // User cleared reminder text during edit -> remove linked reminder
+                remindersData.splice(existingRemIdx, 1);
+            }
+
+            const callObj = {
+                id: callId,
+                isSample: false,
+                pharmacyCode: pCode,
+                pharmacyName: pName,
+                area: pArea,
+                contactPerson: formState.contactPerson,
+                callDateTime: document.getElementById('call-datetime').value,
+                status: formState.status,
+                stockStatus: formState.stockStatus,
+                posmStatus: formState.posmStatus,
+                feedbackTags: [...formState.feedbackTags],
+                notes: document.getElementById('call-notes').value.trim(),
+                reminderId: reminderId
+            };
+
+            if (editId) {
+                const idx = callsData.findIndex(c => c.id === editId);
+                if (idx > -1) callsData[idx] = callObj;
+                showToast('Đã cập nhật thông tin Call & nhắc lịch!', 'success');
+            } else {
+                callsData.unshift(callObj);
+                showToast(remTask ? 'Đã lưu cuộc Call và tạo nhắc lịch!' : 'Đã lưu ghi nhận Call mới!', 'success');
+            }
+
+            saveAllToStorage();
+            closeCallModal();
+        }
+
+        // =====================================================================
+        // 9. BULK EXCEL PASTE IMPORT LOGIC
+        // =====================================================================
+        function openExcelImportModal() {
+            parsedExcelRows = [];
+            document.getElementById('excel-paste-textarea').value = '';
+            document.getElementById('excel-preview-section').classList.add('hidden');
+            document.getElementById('excel-save-btn').disabled = true;
+            document.getElementById('excel-import-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeExcelImportModal() {
+            document.getElementById('excel-import-modal').classList.add('hidden');
+        }
+
+        function fillSampleExcelPaste() {
+            const sampleText = [
+                "Mã KH\tTên Nhà Thuốc\tQuận/Huyện",
+                "NT101\tNhà thuốc Đại Dương\tHà Đông",
+                "NT102\tNhà thuốc Ánh Dương\tHoàng Mai",
+                "NT103\tNhà thuốc Phúc An\tChương Mỹ",
+                "NT104\tNhà thuốc Kim Liên\tHoài Đức",
+                "NT001\tNhà thuốc Minh Châu (Cơ sở 2)\tHà Đông"
+            ].join("\n");
+            document.getElementById('excel-paste-textarea').value = sampleText;
+            parseExcelInput();
+        }
+
+        function clearExcelPaste() {
+            document.getElementById('excel-paste-textarea').value = '';
+            parseExcelInput();
+        }
+
+        function parseExcelInput() {
+            const raw = document.getElementById('excel-paste-textarea').value;
+            const colOrder = document.getElementById('excel-col-order').value;
+            const dupMode = document.getElementById('excel-duplicate-mode').value;
+            const previewSection = document.getElementById('excel-preview-section');
+
+            if (!raw.trim()) {
+                parsedExcelRows = [];
+                previewSection.classList.add('hidden');
+                document.getElementById('excel-save-btn').disabled = true;
+                return;
+            }
+
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const results = [];
+
+            lines.forEach((line, index) => {
+                // Detect delimiter: Tab first (Excel default), then semicolon, pipe, or comma
+                let parts = [];
+                if (line.includes('\t')) parts = line.split('\t');
+                else if (line.includes(';')) parts = line.split(';');
+                else if (line.includes('|')) parts = line.split('|');
+                else parts = line.split(',');
+
+                parts = parts.map(p => p.trim());
+
+                let code = '', name = '', area = '';
+                if (colOrder === 'code_name_area') {
+                    code = (parts[0] || '').toUpperCase();
+                    name = parts[1] || '';
+                    area = parts[2] || '';
+                } else {
+                    name = parts[0] || '';
+                    code = (parts[1] || '').toUpperCase();
+                    area = parts[2] || '';
+                }
+
+                // Auto-skip header row if detected
+                if (index === 0) {
+                    const lowerLine = line.toLowerCase();
+                    if (
+                        (lowerLine.includes('mã') || lowerLine.includes('code')) &&
+                        (lowerLine.includes('tên') || lowerLine.includes('nhà thuốc') || lowerLine.includes('name'))
+                    ) {
+                        return;
+                    }
+                }
+
+                if (!name && !code) return;
+                if (!name && code) {
+                    // Fallback if only 1 column pasted
+                    name = code;
+                    code = '';
+                }
+
+                // Check duplicate in existing directoryData
+                const isDup = directoryData.some(d => 
+                    (code && d.code && d.code.toLowerCase() === code.toLowerCase()) ||
+                    (!code && d.name.toLowerCase() === name.toLowerCase())
+                );
+
+                results.push({
+                    tempId: index,
+                    code,
+                    name,
+                    area,
+                    isDuplicate: isDup,
+                    willSkip: isDup && dupMode === 'skip'
+                });
+            });
+
+            parsedExcelRows = results;
+            renderExcelPreview();
+        }
+
+        function renderExcelPreview() {
+            const previewSection = document.getElementById('excel-preview-section');
+            const tbody = document.getElementById('excel-preview-tbody');
+            const statsDiv = document.getElementById('excel-preview-stats');
+            const saveBtn = document.getElementById('excel-save-btn');
+
+            if (parsedExcelRows.length === 0) {
+                previewSection.classList.add('hidden');
+                saveBtn.disabled = true;
+                return;
+            }
+
+            previewSection.classList.remove('hidden');
+
+            const validToSave = parsedExcelRows.filter(r => !r.willSkip);
+            const dupCount = parsedExcelRows.filter(r => r.isDuplicate).length;
+
+            statsDiv.innerHTML = `
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
+                    Sẽ lưu: ${validToSave.length} dòng
+                </span>
+                ${dupCount > 0 ? `
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold border border-amber-200">
+                        Trùng mã: ${dupCount} dòng
+                    </span>
+                ` : ''}
+            `;
+
+            saveBtn.disabled = validToSave.length === 0;
+            saveBtn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> Lưu ${validToSave.length} nhà thuốc vào danh bạ`;
+
+            tbody.innerHTML = parsedExcelRows.map((row, idx) => {
+                let statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-[11px]">Mới</span>`;
+                if (row.isDuplicate) {
+                    statusBadge = row.willSkip
+                        ? `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-bold text-[11px]">Trùng (Bỏ qua)</span>`
+                        : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[11px]">Trùng (Cập nhật)</span>`;
+                }
+
+                return `
+                <tr class="${row.willSkip ? 'opacity-50 bg-slate-50' : 'hover:bg-slate-50'}">
+                    <td class="py-2 px-3 text-slate-400 font-medium">${idx + 1}</td>
+                    <td class="py-2 px-3 font-extrabold text-teal-800">${escapeHtml(row.code || '-')}</td>
+                    <td class="py-2 px-3 font-semibold text-slate-800">${escapeHtml(row.name)}</td>
+                    <td class="py-2 px-3 text-slate-600">${escapeHtml(row.area || '-')}</td>
+                    <td class="py-2 px-3">${statusBadge}</td>
+                    <td class="py-2 px-3 text-right">
+                        <button type="button" onclick="removeExcelPreviewRow(${idx})" class="text-slate-400 hover:text-red-600 p-1" title="Xóa dòng này">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function removeExcelPreviewRow(idx) {
+            parsedExcelRows.splice(idx, 1);
+            renderExcelPreview();
+        }
+
+        function commitExcelImport() {
+            const dupMode = document.getElementById('excel-duplicate-mode').value;
+            let addedCount = 0;
+            let updatedCount = 0;
+
+            parsedExcelRows.forEach(row => {
+                if (row.willSkip) return;
+
+                const existingIdx = directoryData.findIndex(d => 
+                    (row.code && d.code && d.code.toLowerCase() === row.code.toLowerCase()) ||
+                    (!row.code && d.name.toLowerCase() === row.name.toLowerCase())
+                );
+
+                if (existingIdx > -1) {
+                    if (dupMode === 'update') {
+                        directoryData[existingIdx].name = row.name;
+                        if (row.area) directoryData[existingIdx].area = row.area;
+                        directoryData[existingIdx].isSample = false;
+                        updatedCount++;
+                    }
+                } else {
+                    directoryData.unshift({
+                        id: 'dir_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        code: row.code,
+                        name: row.name,
+                        area: row.area,
+                        isSample: false
+                    });
+                    addedCount++;
+                }
+            });
+
+            saveAllToStorage();
+            closeExcelImportModal();
+            showToast(`Import hoàn tất: Thêm mới ${addedCount}, Cập nhật ${updatedCount} nhà thuốc!`, 'success');
+        }
+
+        // =====================================================================
+        // 10. REMINDERS MANAGEMENT (STANDALONE & SYNC)
+        // =====================================================================
+        function toggleReminderComplete(remId) {
+            const rem = remindersData.find(r => r.id === remId);
+            if (!rem) return;
+            rem.completed = !rem.completed;
+            saveAllToStorage();
+            showToast(rem.completed ? 'Đã hoàn thành việc cần làm!' : 'Đã mở lại nhắc lịch', 'info');
+        }
+
+        function openReminderModal(editRemId = null) {
+            const modal = document.getElementById('reminder-modal');
+            document.getElementById('standalone-reminder-form').reset();
+
+            if (editRemId) {
+                const rem = remindersData.find(r => r.id === editRemId);
+                if (!rem) return;
+                document.getElementById('reminder-modal-title').textContent = 'Cập nhật nhắc lịch';
+                document.getElementById('rem-edit-id').value = rem.id;
+                document.getElementById('rem-linked-call-id').value = rem.callId || '';
+                document.getElementById('rem-task-input').value = rem.task;
+                document.getElementById('rem-pharmacy-code').value = rem.pharmacyCode || '';
+                document.getElementById('rem-pharmacy-name').value = rem.pharmacyName || '';
+                document.getElementById('rem-due-date').value = rem.dueDate;
+                document.getElementById('rem-priority').value = rem.priority || 'medium';
+            } else {
+                document.getElementById('reminder-modal-title').textContent = 'Thêm nhắc lịch mới';
+                document.getElementById('rem-edit-id').value = '';
+                document.getElementById('rem-linked-call-id').value = '';
+                document.getElementById('rem-due-date').value = getOffsetDateISO(1);
+                document.getElementById('rem-priority').value = 'medium';
+            }
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeReminderModal() {
+            document.getElementById('reminder-modal').classList.add('hidden');
+        }
+
+        function saveStandaloneReminder(e) {
+            e.preventDefault();
+            const editId = document.getElementById('rem-edit-id').value;
+            const task = document.getElementById('rem-task-input').value.trim();
+            const pCode = document.getElementById('rem-pharmacy-code').value.trim().toUpperCase();
+            const pName = document.getElementById('rem-pharmacy-name').value.trim();
+            const dueDate = document.getElementById('rem-due-date').value;
+            const priority = document.getElementById('rem-priority').value;
+
+            // Find matching area from directory if available
+            const dirMatch = directoryData.find(d => 
+                (pCode && d.code && d.code.toLowerCase() === pCode.toLowerCase()) ||
+                (pName && d.name.toLowerCase() === pName.toLowerCase())
+            );
+
+            if (editId) {
+                const idx = remindersData.findIndex(r => r.id === editId);
+                if (idx > -1) {
+                    remindersData[idx] = {
+                        ...remindersData[idx],
+                        task,
+                        pharmacyCode: pCode || (dirMatch?.code || ''),
+                        pharmacyName: pName || (dirMatch?.name || ''),
+                        area: dirMatch?.area || remindersData[idx].area || '',
+                        dueDate,
+                        priority,
+                        isSample: false
+                    };
+                }
+                showToast('Đã cập nhật nhắc lịch!', 'success');
+            } else {
+                remindersData.unshift({
+                    id: 'rem_' + Date.now(),
+                    callId: null,
+                    pharmacyCode: pCode || (dirMatch?.code || ''),
+                    pharmacyName: pName || (dirMatch?.name || ''),
+                    area: dirMatch?.area || '',
+                    task,
+                    dueDate,
+                    priority,
+                    completed: false,
+                    isSample: false
+                });
+                showToast('Đã thêm nhắc lịch mới!', 'success');
+            }
+
+            saveAllToStorage();
+            closeReminderModal();
+        }
+
+        // =====================================================================
+        // 11. PHARMACY DETAIL TIMELINE MODAL
+        // =====================================================================
+        function openPharmacyDetail(code, name) {
+            const target = { pharmacyCode: code, pharmacyName: name };
+            const dirEntry = directoryData.find(d => isSamePharmacy(d, target));
+            const historyCalls = callsData
+                .filter(c => isSamePharmacy(c, target))
+                .sort((a, b) => new Date(b.callDateTime) - new Date(a.callDateTime));
+
+            const displayCode = code || dirEntry?.code || '';
+            const displayName = name || dirEntry?.name || 'Nhà thuốc';
+            const displayArea = dirEntry?.area || historyCalls[0]?.area || 'Chưa cập nhật khu vực';
+
+            const codeBadge = document.getElementById('detail-pharmacy-code');
+            if (displayCode) {
+                codeBadge.textContent = displayCode;
+                codeBadge.classList.remove('hidden');
+            } else {
+                codeBadge.classList.add('hidden');
+            }
+
+            document.getElementById('detail-pharmacy-name').textContent = displayName;
+            document.getElementById('detail-pharmacy-area').textContent = `${displayArea} • Tổng ${historyCalls.length} lần đi call`;
+
+            document.getElementById('detail-new-call-btn').onclick = () => 
+                openCallModalWithPharmacy(displayCode, displayName, displayArea === 'Chưa cập nhật khu vực' ? '' : displayArea);
+
+            const listContainer = document.getElementById('detail-history-list');
+            if (historyCalls.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-2">
+                        <p class="text-sm font-bold text-slate-700">Chưa có lịch sử cuộc Call nào tại nhà thuốc này</p>
+                        <p class="text-xs text-slate-500">Bấm nút "+ Call mới" ở góc trên để ghi nhận lần ghé thăm đầu tiên.</p>
+                    </div>
+                `;
+            } else {
+                listContainer.innerHTML = historyCalls.map(r => {
+                    const st = STATUS_CONFIG[r.status] || STATUS_CONFIG.potential;
+                    const tagsHtml = (r.feedbackTags || []).map(t => `<span class="px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-[11px] font-medium">${escapeHtml(t)}</span>`).join('');
+                    const linkedRem = remindersData.find(rem => rem.id === r.reminderId || rem.callId === r.id);
+
+                    return `
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 border-l-4 ${st.borderLeft} space-y-2 shadow-xs">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-slate-500">${formatDisplayDateTime(r.callDateTime)} • ${escapeHtml(r.contactPerson || 'Chủ quầy')}</span>
+                            <span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${st.badgeBg}">${st.shortLabel}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-500 flex gap-3">
+                            <span>Tồn kho: <strong>${escapeHtml(r.stockStatus)}</strong></span>
+                            <span>Trưng bày: <strong>${escapeHtml(r.posmStatus)}</strong></span>
+                        </div>
+                        ${tagsHtml ? `<div class="flex flex-wrap gap-1 pt-1">${tagsHtml}</div>` : ''}
+                        ${r.notes ? `<p class="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-xl">${escapeHtml(r.notes)}</p>` : ''}
+                        ${linkedRem ? `
+                            <div class="text-xs p-2 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 flex items-center justify-between">
+                                <span>🔔 ${escapeHtml(linkedRem.task)} (${formatVNDate(linkedRem.dueDate)})</span>
+                                <span class="font-bold">${linkedRem.completed ? '✓ Đã xong' : 'Chưa xong'}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('pharmacy-detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closePharmacyDetailModal() {
+            document.getElementById('pharmacy-detail-modal').classList.add('hidden');
+        }
+
+        // =====================================================================
+        // 12. REPORTS (ZALO), CSV EXPORT & JSON BACKUP
+        // =====================================================================
+        function copyDailyReport() {
+            const targetDate = (filterState.time === 'custom' && filterState.customDate) 
+                ? filterState.customDate 
+                : getOffsetDateISO(0);
+
+            const dayCalls = callsData
+                .filter(c => c.callDateTime && c.callDateTime.startsWith(targetDate))
+                .sort((a, b) => new Date(a.callDateTime) - new Date(b.callDateTime));
+
+            if (dayCalls.length === 0) {
+                showToast(`Ngày ${formatVNDate(targetDate)} chưa có cuộc call nào để tạo báo cáo.`, 'warning');
+                return;
+            }
+
+            const closedCnt = dayCalls.filter(c => c.status === 'closed').length;
+            const issueCnt = dayCalls.filter(c => c.status === 'issue').length;
+
+            let text = `📋 BÁO CÁO ĐI TUYẾN OTC - NGÀY ${formatVNDate(targetDate)}\n`;
+            text += `• Tổng số nhà thuốc đã ghé: ${dayCalls.length} NT\n`;
+            text += `• Đã chốt đơn / Tích cực: ${closedCnt} NT\n`;
+            text += `• Có phản ánh cần xử lý: ${issueCnt} NT\n`;
+            text += `------------------------------------\n`;
+
+            dayCalls.forEach((c, i) => {
+                const st = STATUS_CONFIG[c.status] || STATUS_CONFIG.potential;
+                const time = new Date(c.callDateTime).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                const codePrefix = c.pharmacyCode ? `[${c.pharmacyCode}] ` : '';
+                text += `${i + 1}. ${codePrefix}${c.pharmacyName} (${c.area || 'N/A'}) - ${time}\n`;
+                text += `   - Kết quả: ${st.shortLabel} (Tồn: ${c.stockStatus})\n`;
+                if (c.feedbackTags && c.feedbackTags.length > 0) {
+                    text += `   - Phản ánh: ${c.feedbackTags.join(', ')}\n`;
+                }
+                if (c.notes) {
+                    text += `   - Ghi chú: ${c.notes}\n`;
+                }
+                const rem = remindersData.find(r => r.id === c.reminderId || r.callId === c.id);
+                if (rem) {
+                    text += `   - Nhắc lịch: ${rem.task} (Hẹn ${formatVNDate(rem.dueDate)})\n`;
+                }
+            });
+
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Đã copy báo cáo ${dayCalls.length} cuộc call ngày ${formatVNDate(targetDate)}! Sẵn sàng dán vào Zalo.`, 'success');
+            } catch (e) {
+                showToast('Không thể copy tự động, vui lòng thử lại.', 'error');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function exportCSV() {
+            if (callsData.length === 0) {
+                showToast('Chưa có dữ liệu nhật ký call để xuất file.', 'warning');
+                return;
+            }
+
+            const headers = [
+                'Thời gian Call', 'Mã KH', 'Tên Nhà Thuốc', 'Quận / Huyện',
+                'Người Tiếp Xúc', 'Trạng Thái', 'Tồn Kho', 'Trưng Bày POSM',
+                'Tag Phản Ánh', 'Chi Tiết Phản Ánh', 'Nhắc Lịch Cần Làm', 'Ngày Hẹn Nhắc Lịch'
+            ];
+
+            const rows = callsData.map(c => {
+                const st = STATUS_CONFIG[c.status]?.label || c.status;
+                const rem = remindersData.find(r => r.id === c.reminderId || r.callId === c.id);
+                return [
+                    c.callDateTime.replace('T', ' '),
+                    c.pharmacyCode || '',
+                    c.pharmacyName,
+                    c.area || '',
+                    c.contactPerson || '',
+                    st,
+                    c.stockStatus || '',
+                    c.posmStatus || '',
+                    (c.feedbackTags || []).join('; '),
+                    c.notes || '',
+                    rem ? rem.task : '',
+                    rem ? formatVNDate(rem.dueDate) : ''
+                ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+            });
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `PharmaCall_OTC_${getOffsetDateISO(0)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Đã xuất file Excel (CSV) chuẩn UTF-8!', 'success');
+        }
+
+        function backupJSON() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                calls: callsData,
+                directory: directoryData,
+                reminders: remindersData
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `PharmaCall_Backup_${getOffsetDateISO(0)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Đã tải xuống bản sao lưu JSON!', 'success');
+        }
+
+        function restoreJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data && Array.isArray(data.calls)) {
+                        callsData = data.calls;
+                        directoryData = Array.isArray(data.directory) ? data.directory : [];
+                        remindersData = Array.isArray(data.reminders) ? data.reminders : [];
+                        saveAllToStorage();
+                        showToast('Đã khôi phục toàn bộ dữ liệu thành công!', 'success');
+                    } else {
+                        showToast('File JSON không hợp lệ.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Lỗi đọc file sao lưu JSON.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function toggleToolsMenu() {
+            document.getElementById('tools-dropdown').classList.toggle('hidden');
+        }
+
+        // =====================================================================
+        // 13. CONFIRMATION MODAL & TOAST HELPERS
+        // =====================================================================
+        function openConfirmModal(action, id = null) {
+            pendingConfirm = { action, id };
+            const modal = document.getElementById('confirm-modal');
+            const title = document.getElementById('confirm-title');
+            const desc = document.getElementById('confirm-desc');
+            const yesBtn = document.getElementById('confirm-yes-btn');
+
+            if (action === 'clear_sample') {
+                title.textContent = 'Xóa toàn bộ dữ liệu mẫu?';
+                desc.textContent = 'Các bản ghi mẫu sẽ được xóa sạch để bạn bắt đầu nhập dữ liệu đi tuyến thực tế của mình.';
+                yesBtn.className = 'py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-sm font-bold text-white transition';
+            } else if (action === 'clear_all') {
+                title.textContent = 'Xóa TẤT CẢ dữ liệu?';
+                desc.textContent = 'Toàn bộ nhật ký call, danh bạ nhà thuốc và nhắc lịch sẽ bị xóa vĩnh viễn.';
+                yesBtn.className = 'py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-bold text-white transition';
+            } else {
+                title.textContent = 'Xác nhận xóa mục này?';
+                desc.textContent = 'Dữ liệu đã xóa không thể hoàn tác. Bạn chắc chắn muốn xóa?';
+                yesBtn.className = 'py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-bold text-white transition';
+            }
+
+            yesBtn.onclick = executeConfirmedAction;
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            pendingConfirm = { action: null, id: null };
+        }
+
+        function executeConfirmedAction() {
+            const { action, id } = pendingConfirm;
+            if (action === 'clear_sample') {
+                callsData = callsData.filter(c => !c.isSample);
+                directoryData = directoryData.filter(d => !d.isSample);
+                remindersData = remindersData.filter(r => !r.isSample);
+                saveAllToStorage();
+                showToast('Đã xóa sạch dữ liệu mẫu!', 'success');
+            } else if (action === 'clear_all') {
+                callsData = [];
+                directoryData = [];
+                remindersData = [];
+                saveAllToStorage();
+                showToast('Đã xóa toàn bộ dữ liệu.', 'info');
+            } else if (action === 'delete_call' && id) {
+                callsData = callsData.filter(c => c.id !== id);
+                remindersData = remindersData.filter(r => r.callId !== id);
+                saveAllToStorage();
+                showToast('Đã xóa bản ghi Call.', 'info');
+            } else if (action === 'delete_reminder' && id) {
+                remindersData = remindersData.filter(r => r.id !== id);
+                saveAllToStorage();
+                showToast('Đã xóa nhắc lịch.', 'info');
+            } else if (action === 'delete_pharmacy' && id) {
+                directoryData = directoryData.filter(d => d.id !== id);
+                saveAllToStorage();
+                showToast('Đã xóa nhà thuốc khỏi danh bạ.', 'info');
+            }
+            closeConfirmModal();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borders = {
+                success: 'border-emerald-400',
+                error: 'border-red-400',
+                warning: 'border-amber-400',
+                info: 'border-teal-400'
+            };
+            const icons = {
+                success: 'check-circle',
+                error: 'x-circle',
+                warning: 'alert-triangle',
+                info: 'info'
+            };
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-800 text-white border-l-4 ${borders[type] || borders.info} shadow-lg text-xs sm:text-sm font-medium transition-all duration-300`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 text-teal-300"></i>
+                <span class="flex-1">${escapeHtml(message)}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function escapeJs(str) {
+            if (!str) return '';
+            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+
+        // Start App
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
